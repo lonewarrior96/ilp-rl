@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering\small
+\caption{Convergence in episodes and environment interactions (steps), and final return (mean $\pm$ std over 30 seeds, 100 episodes). Runs that never solve the task are right-censored at the episode budget; cells where \emph{every} seed is censored are marked n.c.\ (not converged) rather than reported as means.}
+\label{tab:learning}
+\begin{tabular}{llccccc}
+\toprule
+Env.\ & Metric & ILP(RL) & TabularMB & Q-learning & Dyna-Q & DQN\\
+\midrule
+Maze5x5 & Episodes & $5.0 \pm 2.7$ & $5.0 \pm 0.0$ & $13.3 \pm 1.1$ & $5.8 \pm 0.9$ & $20.0 \pm 6.7$\\
+ & Steps & $65 \pm 28$ & $102 \pm 20$ & $505 \pm 26$ & $181 \pm 38$ & $1905 \pm 872$\\
+ & Final return & $2.9 \pm 0.4$ & $2.5 \pm 1.3$ & $2.9 \pm 0.4$ & $2.9 \pm 0.4$ & $2.9 \pm 0.3$\\
+\addlinespace
+Maze10x10 & Episodes & $4.3 \pm 1.6$ & $5.5 \pm 0.5$ & $88.7 \pm 2.7$ & $27.7 \pm 4.7$ & n.c.\\
+ & Steps & $238 \pm 84$ & $468 \pm 60$ & $12977 \pm 182$ & $3494 \pm 239$ & n.c.\\
+ & Final return & $-29.4 \pm 0.9$ & $-29.4 \pm 0.7$ & $-29.6 \pm 2.9$ & $-29.4 \pm 0.9$ & $-250.0 \pm 0.0$\\
+\addlinespace
+Maze15x15 & Episodes & $4.2 \pm 1.6$ & $5.0 \pm 0.0$ & $44.7 \pm 1.6$ & $14.6 \pm 1.4$ & $96.9 \pm 11.2$\\
+ & Steps & $263 \pm 106$ & $305 \pm 19$ & $4693 \pm 91$ & $1383 \pm 95$ & $23684 \pm 3991$\\
+ & Final return & $-20.3 \pm 0.7$ & $-20.3 \pm 0.6$ & $-20.4 \pm 0.8$ & $-20.3 \pm 0.8$ & $-225.5 \pm 69.7$\\
+\addlinespace
+KeyDoor & Episodes & $5.0 \pm 0.2$ & $5.4 \pm 0.5$ & $51.8 \pm 9.3$ & $19.3 \pm 16.0$ & $83.2 \pm 24.7$\\
+ & Steps & $175 \pm 16$ & $436 \pm 80$ & $7708 \pm 252$ & $2211 \pm 320$ & $21408 \pm 10302$\\
+ & Final return & $-7.2 \pm 0.5$ & $-8.5 \pm 1.9$ & $-7.5 \pm 4.5$ & $-7.7 \pm 9.4$ & $-175.8 \pm 143.4$\\
+\bottomrule
+\end{tabular}
+\end{table}

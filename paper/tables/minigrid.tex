@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering\small
+\caption{MiniGrid benchmarks (30 seeds; layouts vary per seed). Convergence in episodes and environment interactions, and final return. Rewards use our $-1$/step, $+10$-at-goal convention, replacing MiniGrid's native discounted success bonus, so returns are comparable with the maze tables. Perception is a hand-coded symbolic abstraction (Section~\ref{sec:minigrid}); the action-dynamics rules are learned.}
+\label{tab:minigrid}
+\begin{tabular}{llccc}
+\toprule
+Environment & Metric & ILP(RL) & TabularMB & Q-learning\\
+\midrule
+DoorKey-5x5 & Episodes & $5.0 \pm 4.1$ & $7.2 \pm 4.2$ & $17.6 \pm 6.3$\\
+ & Steps & $226 \pm 205$ & $283 \pm 121$ & $1580 \pm 422$\\
+ & Final return & $0.9 \pm 2.1$ & $0.4 \pm 3.3$ & $0.7 \pm 3.1$\\
+\addlinespace
+DoorKey-8x8 & Episodes & $6.4 \pm 4.3$ & $10.6 \pm 8.2$ & $58.9 \pm 17.5$\\
+ & Steps & $1054 \pm 877$ & $1329 \pm 517$ & $16592 \pm 5807$\\
+ & Final return & $-5.7 \pm 3.5$ & $-8.1 \pm 7.9$ & $-6.7 \pm 7.0$\\
+\addlinespace
+MultiRoom-N2-S4 & Episodes & $8.2 \pm 3.9$ & $47.3 \pm 27.9$ & $51.7 \pm 21.1$\\
+ & Steps & $187 \pm 136$ & $647 \pm 322$ & $1277 \pm 478$\\
+ & Final return & $3.6 \pm 1.4$ & $2.8 \pm 2.5$ & $3.4 \pm 3.0$\\
+\addlinespace
+MultiRoom-N4-S5 & Episodes & $10.1 \pm 4.7$ & $94.0 \pm 8.2$ & $100.0 \pm 0.0$\\
+ & Steps & $554 \pm 264$ & $8879 \pm 1438$ & $12000 \pm 0$\\
+ & Final return & $-23.1 \pm 3.7$ & $-32.9 \pm 22.3$ & $-120.0 \pm 0.0$\\
+\bottomrule
+\end{tabular}
+\end{table}

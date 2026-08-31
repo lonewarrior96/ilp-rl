@@ -1,0 +1,13 @@
+\begin{table}[t]
+\centering\small
+\caption{StochasticGrid (Maze10x10 layout, 15\% action noise; ILP(RL) uses majority-filtered examples). Convergence episode and final return; n.c.\ = never converged within the budget in any seed.}
+\label{tab:stochastic}
+\begin{tabular}{lccccccc}
+\toprule
+Metric & ILP(RL) & TabularMB & Q-learning & Dyna-Q & DQN & PPO & PPO-SB3\\
+\midrule
+Conv.\ episode & $9.5 \pm 8.0$ & $99.9 \pm 0.4$ & $94.4 \pm 5.7$ & $68.8 \pm 22.5$ & n.c. & n.c. & n.c.\\
+Final return & $-36.8 \pm 3.8$ & $-130.8 \pm 62.5$ & $-53.2 \pm 47.8$ & $-40.0 \pm 8.2$ & $-250.0 \pm 0.0$ & $-250.0 \pm 0.0$ & $-250.0 \pm 0.0$\\
+\bottomrule
+\end{tabular}
+\end{table}

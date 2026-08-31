@@ -1,0 +1,2 @@
+C:\Users\vaibh\AppData\Local\Programs\Python\Python311\Lib\site-packages\gymnasium\envs\registration.py:513: DeprecationWarning: [33mWARN: The environment MiniGrid-MultiRoom-N4-S5-v0 is out of date. You should consider upgrading to version `v1`.[0m
+  logger.deprecation(

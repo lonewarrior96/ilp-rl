@@ -1,0 +1,40 @@
+
+=== StochasticGrid (slip=0.15, majority-vote examples) ===
+
+=== Learning curves: StochasticGrid ===
+  ILP(RL)     mean reward (last 10 eps) = -36.76  [12.8s total]
+  TabularMB   mean reward (last 10 eps) = -130.83  [10.5s total]
+  Q-learning  mean reward (last 10 eps) = -53.17  [4.2s total]
+  Dyna-Q      mean reward (last 10 eps) = -40.01  [8.1s total]
+  DQN         mean reward (last 10 eps) = -250.00  [582.1s total]
+  PPO         mean reward (last 10 eps) = -250.00  [86.7s total]
+  PPO-SB3     mean reward (last 10 eps) = -250.00  [1197.7s total]
+merged StochasticGrid
+
+=== MiniGrid benchmarks ===
+  DoorKey-5x5
+    ILP(RL)    : conv 5.0±4.1 eps, 226±205 steps, final 0.9 [37s]
+    TabularMB  : conv 7.2±4.2 eps, 283±121 steps, final 0.4 [9s]
+    Q-learning : conv 17.6±6.3 eps, 1580±422 steps, final 0.7 [17s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0428 median 184 vs 245
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 184 vs 1502
+  DoorKey-8x8
+    ILP(RL)    : conv 6.4±4.3 eps, 1054±877 steps, final -5.7 [182s]
+    TabularMB  : conv 10.6±8.2 eps, 1329±517 steps, final -8.1 [25s]
+    Q-learning : conv 58.9±17.5 eps, 16592±5807 steps, final -6.7 [111s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0262 median 768 vs 1412
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 768 vs 15506
+  MultiRoom-N2-S4
+    ILP(RL)    : conv 8.2±3.9 eps, 187±136 steps, final 3.6 [99s]
+    TabularMB  : conv 47.3±27.9 eps, 647±322 steps, final 2.8 [20s]
+    Q-learning : conv 51.7±21.1 eps, 1277±478 steps, final 3.4 [25s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0000 median 170 vs 604
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 170 vs 1357
+  MultiRoom-N4-S5
+    ILP(RL)    : conv 10.1±4.7 eps, 554±264 steps, final -23.1 [1155s]
+    TabularMB  : conv 94.0±8.2 eps, 8879±1438 steps, final -32.9 [130s]
+    Q-learning : conv 100.0±0.0 eps, 12000±0 steps, final -120.0 [137s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0000 median 500 vs 8859
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 500 vs 12000
+merged MiniGrid
+CYCLE3 RERUNS DONE

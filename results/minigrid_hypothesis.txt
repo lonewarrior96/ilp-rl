@@ -1,0 +1,65 @@
+==== MODE DECLARATIONS ====
+% ---- MiniGrid language bias ----
+% head predicates (effects):
+#modeh(at_after(var(cell))).
+#modeh(dir_after(var(dir))).
+#modeh(carrying_after).
+#modeh(picked(var(cell))).
+#modeh(open_after(var(cell))).
+#modeh(closed_after(var(cell))).
+#modeh(unchanged).
+% body predicates:
+#modeb(1, at(var(cell)), (positive)).
+#modeb(1, dir_before(var(dir)), (positive)).
+#modeb(1, action(const(mg_action)), (positive)).
+#modeb(1, front(var(dir), var(cell), var(cell)), (positive)).
+#modeb(1, next_cw(var(dir), var(dir)), (positive)).
+#modeb(1, next_ccw(var(dir), var(dir)), (positive)).
+#modeb(1, wall(var(cell))).
+#modeb(1, key_at(var(cell))).
+#modeb(1, door(var(cell))).
+#modeb(1, open(var(cell))).
+#modeb(1, locked(var(cell))).
+#modeb(1, carrying).
+#constant(mg_action, left). #constant(mg_action, right).
+#constant(mg_action, forward). #constant(mg_action, pickup).
+#constant(mg_action, toggle).
+#maxv(3).
+% background definitions (fixed, not learned):
+%   closed_door(C) :- door(C), not open(C).
+%   frame axioms: every fluent persists unless an effect clause
+%   (at_after / dir_after / carrying_after / picked / open_after /
+%    closed_after) overrides it; `unchanged` asserts the whole state
+%   persists.
+
+==== HYPOTHESIS MiniGrid-DoorKey-8x8-v0 ====
+% Induced hypothesis: MiniGrid-DoorKey-8x8-v0, seed 0, 30 episodes, 10 learner calls
+% 13 clauses / 10 operators
+dir_after(D2) :- dir_before(D), action(left), next_ccw(D,D2).
+dir_after(D2) :- dir_before(D), action(right), next_cw(D,D2).
+at_after(C2) :- at(C), dir_before(D), action(forward), front(D,C,C2), not wall(C2), not key_at(C2), not closed_door(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), wall(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), key_at(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), closed_door(C2).
+carrying_after :- action(pickup), at(C), dir_before(D), front(D,C,C2), key_at(C2), not carrying.
+picked(C2) :- action(pickup), at(C), dir_before(D), front(D,C,C2), key_at(C2), not carrying.
+unchanged :- action(pickup), carrying.
+unchanged :- action(pickup), at(C), dir_before(D), front(D,C,C2), not key_at(C2).
+open_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), carrying.
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), not door(C2).
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), not carrying.
+
+==== HYPOTHESIS MiniGrid-MultiRoom-N2-S4-v0 ====
+% Induced hypothesis: MiniGrid-MultiRoom-N2-S4-v0, seed 0, 30 episodes, 9 learner calls
+% 11 clauses / 9 operators
+dir_after(D2) :- dir_before(D), action(left), next_ccw(D,D2).
+dir_after(D2) :- dir_before(D), action(right), next_cw(D,D2).
+at_after(C2) :- at(C), dir_before(D), action(forward), front(D,C,C2), not wall(C2), not key_at(C2), not closed_door(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), wall(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), closed_door(C2).
+unchanged :- action(pickup), carrying.
+unchanged :- action(pickup), at(C), dir_before(D), front(D,C,C2), not key_at(C2).
+open_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), not locked(C2).
+closed_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), open(C2).
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), not door(C2).
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), not carrying.

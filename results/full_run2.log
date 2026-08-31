@@ -1,0 +1,138 @@
+
+=== Learning curves: Maze5x5 ===
+  ILP(RL)     mean reward (last 10 eps) =   2.89  [2.1s total]
+  TabularMB   mean reward (last 10 eps) =   2.52  [0.3s total]
+  Q-learning  mean reward (last 10 eps) =   2.90  [0.4s total]
+  Dyna-Q      mean reward (last 10 eps) =   2.89  [1.0s total]
+  DQN         mean reward (last 10 eps) =   2.93  [41.9s total]
+    convergence ILP(RL)    : 5.0 ± 2.7 eps, 65 ± 28 steps
+    convergence TabularMB  : 5.0 ± 0.0 eps, 102 ± 20 steps
+    convergence Q-learning : 13.3 ± 1.1 eps, 505 ± 26 steps
+    convergence Dyna-Q     : 5.8 ± 0.9 eps, 181 ± 38 steps
+    convergence DQN        : 20.0 ± 6.7 eps, 1905 ± 872 steps
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p=0.0000 p_adj=0.0000 median 68 vs 102
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 median 68 vs 506
+    [steps, Wilcoxon] ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 median 68 vs 173
+    [steps, Wilcoxon] ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 median 68 vs 1672
+    [AUC, t-test]     ILP(RL) vs TabularMB     p=0.0019 p_adj=0.0019 d=0.63
+    [AUC, t-test]     ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 d=15.06
+    [AUC, t-test]     ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 d=2.98
+    [AUC, t-test]     ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 d=1.97
+
+=== Learning curves: Maze10x10 ===
+  ILP(RL)     mean reward (last 10 eps) = -29.42  [18.5s total]
+  TabularMB   mean reward (last 10 eps) = -29.37  [1.9s total]
+  Q-learning  mean reward (last 10 eps) = -29.60  [4.3s total]
+  Dyna-Q      mean reward (last 10 eps) = -29.45  [8.3s total]
+  DQN         mean reward (last 10 eps) = -250.00  [492.6s total]
+    convergence ILP(RL)    : 4.3 ± 1.6 eps, 238 ± 84 steps
+    convergence TabularMB  : 5.5 ± 0.5 eps, 468 ± 60 steps
+    convergence Q-learning : 88.7 ± 2.7 eps, 12977 ± 182 steps
+    convergence Dyna-Q     : 27.7 ± 4.7 eps, 3494 ± 239 steps
+    convergence DQN        : 100.0 ± 0.0 eps, 25000 ± 0 steps
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p=0.0000 p_adj=0.0000 median 262 vs 510
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 median 262 vs 12944
+    [steps, Wilcoxon] ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 median 262 vs 3546
+    [steps, Wilcoxon] ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 median 262 vs 25000
+    [AUC, t-test]     ILP(RL) vs TabularMB     p=0.0000 p_adj=0.0000 d=3.66
+    [AUC, t-test]     ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 d=80.59
+    [AUC, t-test]     ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 d=15.03
+    [AUC, t-test]     ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 d=636.70
+
+=== Learning curves: Maze15x15 ===
+  ILP(RL)     mean reward (last 10 eps) = -20.30  [7.8s total]
+  TabularMB   mean reward (last 10 eps) = -20.29  [1.0s total]
+  Q-learning  mean reward (last 10 eps) = -20.42  [1.7s total]
+  Dyna-Q      mean reward (last 10 eps) = -20.35  [3.9s total]
+  DQN         mean reward (last 10 eps) = -225.55  [625.6s total]
+    convergence ILP(RL)    : 4.2 ± 1.6 eps, 263 ± 106 steps
+    convergence TabularMB  : 5.0 ± 0.0 eps, 305 ± 19 steps
+    convergence Q-learning : 44.7 ± 1.6 eps, 4693 ± 91 steps
+    convergence Dyna-Q     : 14.6 ± 1.4 eps, 1383 ± 95 steps
+    convergence DQN        : 96.9 ± 11.2 eps, 23684 ± 3991 steps
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p=0.2622 p_adj=0.2622 median 304 vs 301
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 median 304 vs 4686
+    [steps, Wilcoxon] ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 median 304 vs 1384
+    [steps, Wilcoxon] ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 median 304 vs 25000
+    [AUC, t-test]     ILP(RL) vs TabularMB     p=0.3892 p_adj=0.3892 d=0.16
+    [AUC, t-test]     ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 d=39.72
+    [AUC, t-test]     ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 d=7.49
+    [AUC, t-test]     ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 d=5.48
+
+=== Learning curves: KeyDoor ===
+  ILP(RL)     mean reward (last 10 eps) =  -7.18  [11.7s total]
+  TabularMB   mean reward (last 10 eps) =  -8.47  [1.6s total]
+  Q-learning  mean reward (last 10 eps) =  -7.48  [2.3s total]
+  Dyna-Q      mean reward (last 10 eps) =  -7.74  [3.9s total]
+  DQN         mean reward (last 10 eps) = -175.75  [506.3s total]
+    convergence ILP(RL)    : 5.0 ± 0.2 eps, 175 ± 16 steps
+    convergence TabularMB  : 5.4 ± 0.5 eps, 436 ± 80 steps
+    convergence Q-learning : 51.8 ± 9.3 eps, 7708 ± 252 steps
+    convergence Dyna-Q     : 19.3 ± 16.0 eps, 2211 ± 320 steps
+    convergence DQN        : 83.2 ± 24.7 eps, 21408 ± 10302 steps
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p=0.0000 p_adj=0.0000 median 172 vs 441
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 median 172 vs 7640
+    [steps, Wilcoxon] ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 median 172 vs 2127
+    [steps, Wilcoxon] ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 median 172 vs 30000
+    [AUC, t-test]     ILP(RL) vs TabularMB     p=0.0000 p_adj=0.0000 d=2.04
+    [AUC, t-test]     ILP(RL) vs Q-learning    p=0.0000 p_adj=0.0000 d=31.67
+    [AUC, t-test]     ILP(RL) vs Dyna-Q        p=0.0000 p_adj=0.0000 d=11.87
+    [AUC, t-test]     ILP(RL) vs DQN           p=0.0000 p_adj=0.0000 d=1.96
+
+=== Transfer learning ===
+  A->B (same dynamics)
+    convergence episode: transfer 5.0±0.0  vs scratch 5.0±0.0
+    env steps to conv.:  transfer 308±33  vs scratch 342±50
+    learner calls:       transfer 0.1  vs scratch 8.0
+  A->C (new teleport rule)
+    convergence episode: transfer 5.0±0.2  vs scratch 5.0±0.0
+    env steps to conv.:  transfer 266±25  vs scratch 290±47
+    learner calls:       transfer 1.1  vs scratch 9.0
+  A->KeyDoor (new key/door rules)
+    convergence episode: transfer 4.8±1.1  vs scratch 3.3±2.0
+    env steps to conv.:  transfer 298±134  vs scratch 182±138
+    learner calls:       transfer 1.6  vs scratch 9.2
+
+=== Exploration ablation (Maze10x10) ===
+  frontier : convergence 4.3±1.6, solved 100%, final reward -29.4
+  random   : convergence 100.0±0.0, solved 0%, final reward -250.0
+
+=== Prediction accuracy vs. experience (Maze10x10) ===
+  at ~6% experienced: ILP 89.1% vs STRIPS-op 58.1% vs tabular 6.6%
+  at ~10% experienced: ILP 99.7% vs STRIPS-op 76.7% vs tabular 10.5%
+  at ~27% experienced: ILP 100.0% vs STRIPS-op 92.8% vs tabular 27.2%
+  at ~52% experienced: ILP 100.0% vs STRIPS-op 98.8% vs tabular 51.8%
+
+=== StochasticGrid (slip=0.15, majority-vote examples) ===
+
+=== Learning curves: StochasticGrid ===
+  ILP(RL)     mean reward (last 10 eps) = -36.76  [16.2s total]
+  TabularMB   mean reward (last 10 eps) = -250.00  [107.2s total]
+  Q-learning  mean reward (last 10 eps) = -53.17  [4.8s total]
+  Dyna-Q      mean reward (last 10 eps) = -40.01  [8.9s total]
+  DQN         mean reward (last 10 eps) = -250.00  [606.1s total]
+  PPO         mean reward (last 10 eps) = -250.00  [86.2s total]
+
+=== MiniGrid benchmarks ===
+  DoorKey-5x5
+    ILP(RL)    : conv 7.2±17.4 eps, 953±4058 steps, final -7.0 [20s]
+    TabularMB  : conv 7.2±4.2 eps, 283±121 steps, final 0.4 [9s]
+    Q-learning : conv 17.6±6.3 eps, 1580±422 steps, final 0.7 [16s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0544 median 173 vs 245
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 173 vs 1502
+  DoorKey-8x8
+    ILP(RL)    : conv 5.4±1.9 eps, 988±835 steps, final -5.7 [55s]
+    TabularMB  : conv 10.6±8.2 eps, 1329±517 steps, final -8.1 [31s]
+    Q-learning : conv 58.9±17.5 eps, 16592±5807 steps, final -6.7 [114s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0028 median 657 vs 1412
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 657 vs 15506
+  MultiRoom-N2-S4
+    ILP(RL)    : conv 8.2±3.9 eps, 187±136 steps, final 3.6 [11s]
+    TabularMB  : conv 47.3±27.9 eps, 647±322 steps, final 2.8 [11s]
+    Q-learning : conv 51.7±21.1 eps, 1277±478 steps, final 3.4 [17s]
+    [steps, Wilcoxon] ILP(RL) vs TabularMB     p_adj=0.0000 median 170 vs 604
+    [steps, Wilcoxon] ILP(RL) vs Q-learning    p_adj=0.0000 median 170 vs 1357
+
+ILASP task file written: C:\Users\vaibh\nus\ilp-rl\results\maze5x5_task.las (23 examples)
+
+All results in C:\Users\vaibh\nus\ilp-rl\results
