@@ -7,6 +7,8 @@
 An RL agent that learns human-readable symbolic rules of its world and plans
 with them, instead of memorising a value table.
 
+![Demo: the agent trains on a 15x15 maze in 20 episodes, prints the logic rules it learned (including the teleport rule), and draws the 31-step plan clingo finds with them](docs/demo.gif)
+
 This is the reference implementation of the paper *"ILP(RL): Integrating
 Inductive Logic Programming with Reinforcement Learning for Efficient and
 Transferable Learning"* (Sanjith K, Vaishak AV, Vaibhav Dasarahalli Ashoka).
