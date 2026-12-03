@@ -1,3 +1,13 @@
 __pycache__/
 *.pyc
 .venv/
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/arxiv/*.aux
+paper/arxiv/*.log
+paper/arxiv/*.blg
+paper/arxiv/*.pdf
+paper/*.tar.gz
+.pytest_cache/

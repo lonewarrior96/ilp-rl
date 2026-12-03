@@ -7,9 +7,9 @@
 An RL agent that learns human-readable symbolic rules of its world and plans
 with them, instead of memorising a value table.
 
-This is the reference implementation of the paper *"ILP(RL): Integrating
-Inductive Logic Programming with Reinforcement Learning for Efficient and
-Transferable Learning"* (Sanjith K, Vaishak AV, Vaibhav Dasarahalli Ashoka).
+This is the reference implementation of the paper *"ILP(RL): Online
+Symbolic Transition-Model Learning for Sample-Efficient Planning in
+Reinforcement Learning Environments"* (Sanjith K, Vaishak AV, Vaibhav Dasarahalli Ashoka).
 
 The agent explores grid mazes, induces **symbolic transition rules** from
 its own interaction data (ILASP-style inductive learning), and plans

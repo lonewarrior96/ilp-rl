@@ -1,0 +1,33 @@
+\begin{table}[!htb]
+\centering\small
+\caption{Statistics. Primary: Wilcoxon signed-rank on steps-to-convergence (medians shown; Holm-adjusted). Secondary: paired t-tests on whole-run mean return with paired Cohen's $d$. Where a baseline never converged in any seed, its steps-to-convergence is right-censored at the budget for every seed; the Wilcoxon test on censored values remains valid as a lower bound on the true difference, but effect sizes are not reported (marked n.c.) since the censored variance is degenerate. All comparisons are ILP(RL) vs.\ the named baseline.}
+\label{tab:stats}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Wilcoxon (steps)} & \multicolumn{2}{c}{t-test (AUC)}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Env.\ & Baseline & med.\ ILP / base & $p_{\mathrm{adj}}$ & sig.\ & $p_{\mathrm{adj}}$ & $d$\\
+\midrule
+Maze5x5 & TabularMB & 68 / 102 & $<10^{-4}$ & yes & 0.0019 & 0.63\\
+Maze5x5 & Q-learning & 68 / 506 & $<10^{-4}$ & yes & $<10^{-4}$ & 15.06\\
+Maze5x5 & Dyna-Q & 68 / 173 & $<10^{-4}$ & yes & $<10^{-4}$ & 2.98\\
+Maze5x5 & DQN & 68 / 1672 & $<10^{-4}$ & yes & $<10^{-4}$ & 1.97\\
+\addlinespace
+Maze10x10 & TabularMB & 262 / 510 & $<10^{-4}$ & yes & $<10^{-4}$ & 3.66\\
+Maze10x10 & Q-learning & 262 / 12944 & $<10^{-4}$ & yes & $<10^{-4}$ & 80.59\\
+Maze10x10 & Dyna-Q & 262 / 3546 & $<10^{-4}$ & yes & $<10^{-4}$ & 15.03\\
+Maze10x10 & DQN & 262 / 25000$^{\dagger}$ & $<10^{-4}$ & yes & n.c. & n.c.\\
+\addlinespace
+Maze15x15 & TabularMB & 304 / 301 & 0.2622 & no & 0.3892 & 0.16\\
+Maze15x15 & Q-learning & 304 / 4686 & $<10^{-4}$ & yes & $<10^{-4}$ & 39.72\\
+Maze15x15 & Dyna-Q & 304 / 1384 & $<10^{-4}$ & yes & $<10^{-4}$ & 7.49\\
+Maze15x15 & DQN & 304 / 25000 & $<10^{-4}$ & yes & $<10^{-4}$ & 5.48\\
+\addlinespace
+KeyDoor & TabularMB & 172 / 441 & $<10^{-4}$ & yes & $<10^{-4}$ & 2.04\\
+KeyDoor & Q-learning & 172 / 7640 & $<10^{-4}$ & yes & $<10^{-4}$ & 31.67\\
+KeyDoor & Dyna-Q & 172 / 2127 & $<10^{-4}$ & yes & $<10^{-4}$ & 11.87\\
+KeyDoor & DQN & 172 / 30000 & $<10^{-4}$ & yes & $<10^{-4}$ & 1.96\\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^{\dagger}$ censored: baseline never converged within the budget in any seed.}\\
+\end{tabular}
+\end{table}
