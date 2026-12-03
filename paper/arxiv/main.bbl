@@ -1,0 +1,323 @@
+\begin{thebibliography}{44}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chevalier-Boisvert et~al.(2023)Chevalier-Boisvert, Dai, Towers,
+  de~Lazcano, Willems, Lahlou, Pal, Castro, and Terry]{chevalier2023minigrid}
+Maxime Chevalier-Boisvert, Bolun Dai, Mark Towers, Rodrigo de~Lazcano, Lucas
+  Willems, Salem Lahlou, Suman Pal, Pablo~Samuel Castro, and Jordan Terry.
+\newblock Minigrid \& miniworld: Modular \& customizable reinforcement learning
+  environments for goal-oriented tasks.
+\newblock In \emph{Advances in Neural Information Processing Systems 36,
+  Datasets and Benchmarks Track}, 2023.
+\newblock arXiv:2306.13831.
+
+\bibitem[Chitnis et~al.(2021)Chitnis, Silver, Tenenbaum, Kaelbling, and
+  Lozano-P{\'e}rez]{chitnis2021glib}
+Rohan Chitnis, Tom Silver, Joshua~B. Tenenbaum, Leslie~Pack Kaelbling, and
+  Tom{\'a}s Lozano-P{\'e}rez.
+\newblock {GLIB}: Efficient exploration for relational model-based
+  reinforcement learning via goal-literal babbling.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pages 11782--11791, 2021.
+
+\bibitem[Cresswell et~al.(2013)Cresswell, McCluskey, and
+  West]{cresswell2013locm}
+Stephen Cresswell, Thomas~L. McCluskey, and Margaret~M. West.
+\newblock Acquiring planning domain models using {LOCM}.
+\newblock \emph{The Knowledge Engineering Review}, 28\penalty0 (2):\penalty0
+  195--213, 2013.
+
+\bibitem[Cropper and Duman{\v{c}}i{\'c}(2022)]{cropper2022ilp30}
+Andrew Cropper and Sebastijan Duman{\v{c}}i{\'c}.
+\newblock Inductive logic programming at 30: A new introduction.
+\newblock \emph{Journal of Artificial Intelligence Research}, 74:\penalty0
+  765--850, 2022.
+
+\bibitem[Delfosse et~al.(2023)Delfosse, Shindo, Dhami, and
+  Kersting]{delfosse2023nudge}
+Quentin Delfosse, Hikaru Shindo, Devendra Dhami, and Kristian Kersting.
+\newblock Interpretable and explainable logical policies via neurally guided
+  symbolic abstraction, 2023.
+\newblock arXiv:2306.01439.
+
+\bibitem[D{\v{z}}eroski et~al.(2001)D{\v{z}}eroski, De~Raedt, and
+  Blockeel]{dzeroski2001rrl}
+Sa{\v{s}}o D{\v{z}}eroski, Luc De~Raedt, and Hendrik Blockeel.
+\newblock Relational reinforcement learning.
+\newblock \emph{Machine Learning}, 43\penalty0 (1):\penalty0 7--52, 2001.
+
+\bibitem[Evans and Grefenstette(2018)]{evans2018dilp}
+Richard Evans and Edward Grefenstette.
+\newblock Learning explanatory rules from noisy data.
+\newblock \emph{Journal of Artificial Intelligence Research}, 61:\penalty0
+  1--64, 2018.
+\newblock \doi{10.1613/jair.5714}.
+
+\bibitem[Furelos-Blanco et~al.(2021)Furelos-Blanco, Law, Jonsson, Broda, and
+  Russo]{furelos2021subgoal}
+Daniel Furelos-Blanco, Mark Law, Anders Jonsson, Krysia Broda, and Alessandra
+  Russo.
+\newblock Induction and exploitation of subgoal automata for reinforcement
+  learning.
+\newblock \emph{Journal of Artificial Intelligence Research}, 70:\penalty0
+  1031--1116, 2021.
+
+\bibitem[Garnelo et~al.(2016)Garnelo, Arulkumaran, and
+  Shanahan]{garnelo2016deep}
+Marta Garnelo, Kai Arulkumaran, and Murray Shanahan.
+\newblock Towards deep symbolic reinforcement learning.
+\newblock In \emph{NeurIPS Workshop on Deep Reinforcement Learning}, 2016.
+\newblock arXiv:1609.05518.
+
+\bibitem[Gebser et~al.(2019)Gebser, Kaminski, Kaufmann, and
+  Schaub]{gebser2019clingo}
+Martin Gebser, Roland Kaminski, Benjamin Kaufmann, and Torsten Schaub.
+\newblock Multi-shot {ASP} solving with clingo.
+\newblock \emph{Theory and Practice of Logic Programming}, 19\penalty0
+  (1):\penalty0 27--82, 2019.
+
+\bibitem[Guan et~al.(2023)Guan, Valmeekam, Sreedharan, and
+  Kambhampati]{guan2023llmpddl}
+Lin Guan, Karthik Valmeekam, Sarath Sreedharan, and Subbarao Kambhampati.
+\newblock Leveraging pre-trained large language models to construct and utilize
+  world models for model-based task planning.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS)}, 2023.
+\newblock arXiv:2305.14909.
+
+\bibitem[Hafner et~al.(2023)Hafner, Pasukonis, Ba, and
+  Lillicrap]{hafner2023dreamerv3}
+Danijar Hafner, Jurgis Pasukonis, Jimmy Ba, and Timothy Lillicrap.
+\newblock Mastering diverse domains through world models, 2023.
+\newblock arXiv:2301.04104.
+
+\bibitem[Hazra and De~Raedt(2023)]{hazra2023derrl}
+Rishi Hazra and Luc De~Raedt.
+\newblock Deep explainable relational reinforcement learning: A neuro-symbolic
+  approach, 2023.
+\newblock arXiv:2304.08349.
+
+\bibitem[Jiang and Luo(2019)]{jiang2019nlrl}
+Zhengyao Jiang and Shan Luo.
+\newblock Neural logic reinforcement learning.
+\newblock In \emph{Proceedings of the 36th International Conference on Machine
+  Learning (ICML)}, 2019.
+\newblock arXiv:1904.10729.
+
+\bibitem[Juba et~al.(2021)Juba, Le, and Stern]{juba2021sam}
+Brendan Juba, Hai~S. Le, and Roni Stern.
+\newblock Safe learning of lifted action models.
+\newblock In \emph{Proceedings of the 18th International Conference on
+  Principles of Knowledge Representation and Reasoning (KR)}, pages 379--389,
+  2021.
+\newblock \doi{10.24963/kr.2021/36}.
+
+\bibitem[Lamanna et~al.(2021)Lamanna, Saetti, Serafini, Gerevini, and
+  Traverso]{lamanna2021olam}
+Leonardo Lamanna, Alessandro Saetti, Luciano Serafini, Alfonso Gerevini, and
+  Paolo Traverso.
+\newblock Online learning of action models for {PDDL} planning.
+\newblock In \emph{Proceedings of the Thirtieth International Joint Conference
+  on Artificial Intelligence (IJCAI)}, pages 4112--4118, 2021.
+
+\bibitem[Lang et~al.(2012)Lang, Toussaint, and Kersting]{lang2012rex}
+Tobias Lang, Marc Toussaint, and Kristian Kersting.
+\newblock Exploration in relational domains for model-based reinforcement
+  learning.
+\newblock \emph{Journal of Machine Learning Research}, 13:\penalty0 3725--3768,
+  2012.
+
+\bibitem[Law(2023)]{law2023conflict}
+Mark Law.
+\newblock Conflict-driven inductive logic programming.
+\newblock \emph{Theory and Practice of Logic Programming}, 23\penalty0
+  (2):\penalty0 387--414, 2023.
+
+\bibitem[Law et~al.(2014)Law, Russo, and Broda]{law2014ilasp}
+Mark Law, Alessandra Russo, and Krysia Broda.
+\newblock Inductive learning of answer set programs.
+\newblock In \emph{European Conference on Logics in Artificial Intelligence
+  (JELIA)}, pages 311--325, 2014.
+
+\bibitem[Law et~al.(2016)Law, Russo, and Broda]{law2016context}
+Mark Law, Alessandra Russo, and Krysia Broda.
+\newblock Iterative learning of answer set programs from context dependent
+  examples.
+\newblock \emph{Theory and Practice of Logic Programming}, 16\penalty0
+  (5--6):\penalty0 834--848, 2016.
+\newblock \doi{10.1017/S1471068416000351}.
+
+\bibitem[Law et~al.(2018)Law, Russo, and Broda]{law2018noisy}
+Mark Law, Alessandra Russo, and Krysia Broda.
+\newblock Inductive learning of answer set programs from noisy examples.
+\newblock \emph{Advances in Cognitive Systems}, 7, 2018.
+\newblock arXiv:1808.08441.
+
+\bibitem[Law et~al.(2020)Law, Russo, and Broda]{law2020ilasp}
+Mark Law, Alessandra Russo, and Krysia Broda.
+\newblock The {ILASP} system for inductive learning of answer set programs,
+  2020.
+\newblock arXiv:2005.00904.
+
+\bibitem[Liang et~al.(2025)Liang, Kumar, Tang, Weller, Tenenbaum, Silver,
+  Henriques, and Ellis]{liang2025visualpredicator}
+Yichao Liang, Nishanth Kumar, Hao Tang, Adrian Weller, Joshua~B. Tenenbaum, Tom
+  Silver, Jo{\~a}o~F. Henriques, and Kevin Ellis.
+\newblock {VisualPredicator}: Learning abstract world models with
+  neuro-symbolic predicates for robot planning.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+\newblock arXiv:2410.23156.
+
+\bibitem[Lyu et~al.(2019)Lyu, Yang, Liu, and Gustafson]{lyu2019sdrl}
+Daoming Lyu, Fangkai Yang, Bo~Liu, and Steven Gustafson.
+\newblock {SDRL}: Interpretable and data-efficient deep reinforcement learning
+  leveraging symbolic planning.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~33, pages 2970--2977, 2019.
+\newblock \doi{10.1609/aaai.v33i01.33012970}.
+
+\bibitem[Mitchener et~al.(2022)Mitchener, Tuckey, Crosby, and
+  Russo]{mitchener2022dua}
+Ludovico Mitchener, David Tuckey, Matthew Crosby, and Alessandra Russo.
+\newblock Detect, understand, act: A neuro-symbolic hierarchical reinforcement
+  learning framework.
+\newblock \emph{Machine Learning}, 111\penalty0 (4):\penalty0 1523--1549, 2022.
+\newblock \doi{10.1007/s10994-022-06142-7}.
+
+\bibitem[Mnih et~al.(2015)Mnih, Kavukcuoglu, Silver, et~al.]{mnih2015dqn}
+Volodymyr Mnih, Koray Kavukcuoglu, David Silver, et~al.
+\newblock Human-level control through deep reinforcement learning.
+\newblock \emph{Nature}, 518\penalty0 (7540):\penalty0 529--533, 2015.
+
+\bibitem[Moerland et~al.(2023)Moerland, Broekens, Plaat, and
+  Jonker]{moerland2023model}
+Thomas~M. Moerland, Joost Broekens, Aske Plaat, and Catholijn~M. Jonker.
+\newblock Model-based reinforcement learning: A survey.
+\newblock \emph{Foundations and Trends in Machine Learning}, 16\penalty0
+  (1):\penalty0 1--118, 2023.
+
+\bibitem[Piriyakulkij et~al.(2025)Piriyakulkij, Liang, Tang, Weller, Kryven,
+  and Ellis]{piriyakulkij2025poeworld}
+Wasu~Top Piriyakulkij, Yichao Liang, Hao Tang, Adrian Weller, Marta Kryven, and
+  Kevin Ellis.
+\newblock {PoE-World}: Compositional world modeling with products of
+  programmatic experts, 2025.
+\newblock arXiv:2505.10819.
+
+\bibitem[Raffin et~al.(2021)Raffin, Hill, Gleave, Kanervisto, Ernestus, and
+  Dormann]{raffin2021sb3}
+Antonin Raffin, Ashley Hill, Adam Gleave, Anssi Kanervisto, Maximilian
+  Ernestus, and Noah Dormann.
+\newblock Stable-baselines3: Reliable reinforcement learning implementations.
+\newblock \emph{Journal of Machine Learning Research}, 22\penalty0
+  (268):\penalty0 1--8, 2021.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017ppo}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock \emph{arXiv preprint arXiv:1707.06347}, 2017.
+
+\bibitem[Shindo et~al.(2021)Shindo, Nishino, and Yamamoto]{shindo2021dilp}
+Hikaru Shindo, Masaaki Nishino, and Akihiro Yamamoto.
+\newblock Differentiable inductive logic programming for structured examples.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pages 5034--5041, 2021.
+
+\bibitem[Shindo et~al.(2025)Shindo, Delfosse, Dhami, and
+  Kersting]{shindo2025blendrl}
+Hikaru Shindo, Quentin Delfosse, Devendra~Singh Dhami, and Kristian Kersting.
+\newblock {BlendRL}: A framework for merging symbolic and neural policy
+  learning.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+\newblock arXiv:2410.11689.
+
+\bibitem[Silver et~al.(2021)Silver, Chitnis, Tenenbaum, Kaelbling, and
+  Lozano-P{\'e}rez]{silver2021operators}
+Tom Silver, Rohan Chitnis, Joshua Tenenbaum, Leslie~Pack Kaelbling, and
+  Tom{\'a}s Lozano-P{\'e}rez.
+\newblock Learning symbolic operators for task and motion planning.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, pages 3182--3189, 2021.
+
+\bibitem[Silver et~al.(2023)Silver, Chitnis, Kumar, McClinton,
+  Lozano-P{\'e}rez, Kaelbling, and Tenenbaum]{silver2023predicate}
+Tom Silver, Rohan Chitnis, Nishanth Kumar, Willie McClinton, Tom{\'a}s
+  Lozano-P{\'e}rez, Leslie~Pack Kaelbling, and Joshua Tenenbaum.
+\newblock Predicate invention for bilevel planning.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, 2023.
+\newblock arXiv:2203.09634.
+
+\bibitem[Sutton(1991)]{sutton1991dyna}
+Richard~S. Sutton.
+\newblock Dyna, an integrated architecture for learning, planning, and
+  reacting.
+\newblock \emph{ACM SIGART Bulletin}, 2\penalty0 (4):\penalty0 160--163, 1991.
+
+\bibitem[Sutton and Barto(2018)]{sutton2018rl}
+Richard~S. Sutton and Andrew~G. Barto.
+\newblock \emph{Reinforcement Learning: An Introduction}.
+\newblock MIT Press, 2nd edition, 2018.
+
+\bibitem[Tang et~al.(2024)Tang, Key, and Ellis]{tang2024worldcoder}
+Hao Tang, Darren Key, and Kevin Ellis.
+\newblock {WorldCoder}, a model-based {LLM} agent: Building world models by
+  writing code and interacting with the environment, 2024.
+\newblock arXiv:2402.12275.
+
+\bibitem[Taylor and Stone(2009)]{taylor2009transfer}
+Matthew~E. Taylor and Peter Stone.
+\newblock Transfer learning for reinforcement learning domains: A survey.
+\newblock \emph{Journal of Machine Learning Research}, 10:\penalty0 1633--1685,
+  2009.
+
+\bibitem[Toro~Icarte et~al.(2022)Toro~Icarte, Klassen, Valenzano, and
+  McIlraith]{toroicarte2022rm}
+Rodrigo Toro~Icarte, Toryn~Q. Klassen, Richard Valenzano, and Sheila~A.
+  McIlraith.
+\newblock Reward machines: Exploiting reward function structure in
+  reinforcement learning.
+\newblock \emph{Journal of Artificial Intelligence Research}, 73:\penalty0
+  173--208, 2022.
+
+\bibitem[Watkins and Dayan(1992)]{watkins1992q}
+Christopher J. C.~H. Watkins and Peter Dayan.
+\newblock Q-learning.
+\newblock \emph{Machine Learning}, 8\penalty0 (3--4):\penalty0 279--292, 1992.
+
+\bibitem[Wong et~al.(2023)Wong, Mao, Sharma, Siegel, Feng, Korneev, Tenenbaum,
+  and Andreas]{wong2024ada}
+Lionel Wong, Jiayuan Mao, Pratyusha Sharma, Zachary~S. Siegel, Jiahai Feng, Noa
+  Korneev, Joshua~B. Tenenbaum, and Jacob Andreas.
+\newblock Learning adaptive planning representations with natural language
+  guidance, 2023.
+\newblock arXiv:2312.08566.
+
+\bibitem[Xu and Fekri(2021)]{xu2021ilp}
+Duo Xu and Faramarz Fekri.
+\newblock Interpretable model-based hierarchical reinforcement learning using
+  inductive logic programming, 2021.
+\newblock arXiv:2106.11417.
+
+\bibitem[Yang et~al.(2018)Yang, Lyu, Liu, and Gustafson]{yang2018peorl}
+Fangkai Yang, Daoming Lyu, Bo~Liu, and Steven Gustafson.
+\newblock {PEORL}: Integrating symbolic planning and hierarchical reinforcement
+  learning for robust decision-making.
+\newblock In \emph{Proceedings of the Twenty-Seventh International Joint
+  Conference on Artificial Intelligence (IJCAI)}, 2018.
+\newblock arXiv:1804.07779.
+
+\bibitem[Yang et~al.(2007)Yang, Wu, and Jiang]{yang2007arms}
+Qiang Yang, Kangheng Wu, and Yunfei Jiang.
+\newblock Learning action models from plan examples using weighted {MAX-SAT}.
+\newblock \emph{Artificial Intelligence}, 171\penalty0 (2--3):\penalty0
+  107--143, 2007.
+
+\end{thebibliography}

@@ -1,0 +1,1244 @@
+﻿\pdfoutput=1
+%% ILP(RL) manuscript.
+%% Build:  tectonic main.tex   (or pdflatex + bibtex)
+%%
+%% ---- Venue switch -------------------------------------------------------
+%% The body uses only standard packages and natbib commands (\citep/\citet),
+%% so changing venue means replacing the block between BEGIN/END VENUE
+%% PREAMBLE below. See SUBMISSION-NOTES.md, "Switching template".
+%%   arXiv (default) : article class, as below, \anonymousfalse
+%%   TMLR            : \documentclass[10pt]{article} + \usepackage{tmlr}
+%%                     (drop geometry and the natbib line; tmlr.sty loads
+%%                     natbib), \anonymoustrue
+%%   IJCAI           : \documentclass{article} + \usepackage{ijcai27}
+%%                     (two columns, 7 pages + 2 of references; move
+%%                     Appendix A and Sections 4.5--4.8 to supplementary),
+%%                     \anonymoustrue
+%% ---- BEGIN VENUE PREAMBLE -----------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\bibliographystyle{plainnat}
+%% ---- END VENUE PREAMBLE -------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\setlength{\belowcaptionskip}{6pt}
+
+\lstset{basicstyle=\ttfamily\small, breaklines=true, columns=fullflexible,
+  upquote=true}
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% Numbers quoted in the prose are macros generated from results/summary.json
+% by gen_tables.py; they are never typed by hand.
+\input{tables/numbers}
+
+% ---- Anonymity toggle: \anonymoustrue for double-blind submission --------
+\newif\ifanonymous
+\anonymousfalse
+%\anonymoustrue
+
+% TODO(authors): fill in the affiliation line before posting; if left
+% empty, no affiliation is printed.
+\newcommand{\authoraffil}{}
+\newcommand{\repourl}{https://github.com/lonewarrior96/ilp-rl}
+
+\title{ILP(RL): Online Symbolic Transition-Model Learning for
+Sample-Efficient Planning in Reinforcement Learning Environments}
+
+\ifanonymous
+\author{Anonymous authors}
+\else
+\author{Sanjith K \and Vaishak AV \and Vaibhav Dasarahalli Ashoka%
+\ifx\authoraffil\empty\else\\ \small \authoraffil\fi}
+\fi
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study an agent that learns an explicit, relational model of an
+environment's transition dynamics online, from its own interaction data,
+and plans with that model. Each observed transition becomes a
+context-dependent example of an inductive learning task over normal logic
+programs with negation as failure, in the format of the ILASP system;
+the selected rules, together with the facts observed so far, are compiled
+into a time-indexed answer set program whose optimal answer sets are
+shortest plans. The scope is deliberately narrow: goal-reaching tasks in
+deterministic, discrete, symbolically observed environments, with a
+hypothesis space restricted to a small set of candidate clause schemas.
+Within that scope, on four grid mazes (\nSeeds\ seeds each), the agent needs far fewer environment interactions
+than tabular Q-learning, Dyna-Q, and DQN; on four MiniGrid tasks, where
+it is additionally given a symbolic map, it also needs fewer than the
+baselines. An exact tabular model-based
+agent is a close competitor: in the mazes it is statistically indistinguishable in one
+case and within a factor of \ratioMazeS--\ratioKeyDoor\ in the others,
+which shows that most of the gain comes from planning with a model rather
+than from the symbolic representation. The symbolic model has two
+measured advantages of its own. It predicts transitions at state--action
+pairs the agent has never tried (\accIlpB\% accuracy after experiencing
+\accFracB\% of the pairs, against \accOpB\% for a positive-precondition
+operator learner and \accTabB\% for a table), and its rules carry over to
+new environments, which reduces learner invocations from about
+\scCallsMazeM--\scCallsKeyDoor\ to \trCallsMazeM--\trCallsKeyDoor;
+transfer does not, however, reduce the number of interactions in our
+environments. We also report where the method degrades (stochastic
+dynamics) and what it does not address (learned perception, general
+reward structures, scale). Code, results, and the scripts that generate
+every table are public.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Reinforcement learning (RL) has well-known
+successes~\citep{mnih2015dqn, sutton2018rl}, and three recurring
+limitations: it needs many interactions, the learned policy or value
+function is hard to inspect, and what is learned in one environment
+rarely carries over to another. A person who learns that walls block
+movement in one maze does not relearn that fact in the next maze; a
+Q-table or a network does.
+
+Inductive logic programming (ILP)~\citep{cropper2022ilp30} learns
+symbolic rules from examples. ILP systems based on answer set programming
+(ASP), in particular the ILASP family~\citep{law2014ilasp, law2020ilasp,
+law2023conflict}, learn \emph{normal logic programs}: rules that may
+contain negation as failure. This is the form needed for dynamics such as
+``moving right succeeds if the target cell is \emph{not} a wall.'' ILP(RL)
+places a learner of this kind inside the agent--environment loop. Every
+transition yields a context-dependent example. When the current
+hypothesis does not cover a new example, the hypothesis is revised. The
+hypothesis and the facts observed so far are compiled into an ASP program
+whose solutions are shortest plans, either to the goal or, before the
+goal is known, to the nearest unvisited cell.
+
+\paragraph{Scope.}
+ILP(RL) is online symbolic transition-model learning coupled to symbolic
+planning. We evaluate it on goal-reaching tasks with reward $-1$ per step
+and $+10$ at the goal, where shortest-path planning and return
+maximisation coincide. It is not a general RL algorithm: it does not
+assign credit over arbitrary reward structures, and the discount factor
+plays no role in its decisions. We compare against RL algorithms because
+they are the standard agents for this setting. Two further restrictions
+matter for reading the results. First, observations are symbolic: the
+agent receives facts such as $\mathit{wall}(c)$ from a hand-written
+perception layer. Second, the learner used in all experiments does not
+search the full space defined by the ILASP mode declarations; it selects
+rules from a small, hand-specified set of candidate clause schemas
+(Section~\ref{sec:learning}). We emit ILASP task files for the same
+examples, but we have not yet run the ILASP system on them, so we make no
+claim about what ILASP itself would return.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item An agent architecture that interleaves online selection of
+  relational transition rules with ASP planning
+  (Sections~\ref{sec:learning}--\ref{sec:planning}), and uses the partial
+  model for \emph{frontier exploration}. An ablation shows that the
+  simpler alternative, uniform random exploration until the goal is
+  found, solves no run of a $10{\times}10$ maze within the budget
+  (Section~\ref{sec:exploration-ablation}).
+\item An evaluation that separates the effect of being model-based from
+  the effect of being symbolic. Besides
+  Q-learning~\citep{watkins1992q}, Dyna-Q~\citep{sutton1991dyna}, and
+  DQN~\citep{mnih2015dqn}, we include an exact tabular model-based agent
+  that memorises transitions and plans by search. It is nearly as
+  sample-efficient as ILP(RL) within one environment
+  (Section~\ref{sec:efficiency}). The symbolic model differs where
+  generalisation matters: prediction at untried state--action pairs
+  (Section~\ref{sec:generalisation}) and reuse of rules in new
+  environments (Section~\ref{sec:transfer}). The evaluation covers four
+  handcrafted mazes and four MiniGrid
+  tasks~\citep{chevalier2023minigrid} (Section~\ref{sec:minigrid}).
+\item Inspectable models: the rules printed in this paper are the output
+  of the released implementation, and the test suite regenerates the
+  MiniGrid hypotheses in Appendix~\ref{app:minigrid}.
+\item Negative and null results reported alongside the positive ones:
+  transfer saves learner invocations but not interactions
+  (Section~\ref{sec:transfer}); under action noise the method degrades
+  and its guarantees no longer apply (Section~\ref{sec:stochastic});
+  Section~\ref{sec:limits} lists what the experiments do not show.
+\end{enumerate}
+
+Section~\ref{sec:related} gives background on ASP and ILASP and reviews
+related work. Section~\ref{sec:framework} presents the framework,
+Section~\ref{sec:experiments} the evaluation, and
+Section~\ref{sec:limits} the limitations. Section~\ref{sec:conclusion}
+concludes.
+
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Background: ASP and ILASP}
+\label{sec:background}
+
+An \emph{answer set program} is a set of rules
+$h \leftarrow b_1, \ldots, b_m,\ \mathit{not}\ c_1, \ldots,
+\mathit{not}\ c_n$ over first-order atoms, where $\mathit{not}$ is
+negation as failure. Its semantics is given by the stable models (answer
+sets) of the ground program; clingo is a widely used
+solver~\citep{gebser2019clingo}. Programs of this form are called
+\emph{normal logic programs}.
+
+ILASP~\citep{law2014ilasp, law2020ilasp} learns answer set programs from
+examples. A \emph{context-dependent
+example}~\citep{law2016context} is a tuple
+$\langle \mathit{id}, E^{\mathrm{inc}}, E^{\mathrm{exc}}, C \rangle$,
+written
+\texttt{\#pos(id, \{inclusions\}, \{exclusions\}, \{context\})}. A
+hypothesis covers the example if, together with the background knowledge
+and the context $C$, it has an answer set that contains every inclusion
+and no exclusion. The search space is defined by mode declarations, and
+among the hypotheses that cover all examples ILASP returns one of minimal
+length. Conflict-driven ILASP finds such an optimal hypothesis whenever
+one exists in the declared space~\citep{law2023conflict}, and a
+noise-tolerant variant attaches penalties to
+examples~\citep{law2018noisy}.
+
+\subsection{Related Work}
+
+\paragraph{Logic-based policies and neuro-symbolic RL.}
+Relational RL~\citep{dzeroski2001rrl} represents states, actions, and
+value functions or policies in first-order logic, and generalises across
+numbers of objects. More recent work learns \emph{policies} as logic
+programs with differentiable forward reasoning: differentiable
+ILP~\citep{evans2018dilp, shindo2021dilp} underlies neural logic
+RL~\citep{jiang2019nlrl}, NUDGE~\citep{delfosse2023nudge},
+BlendRL~\citep{shindo2025blendrl}, and deep explainable relational
+RL~\citep{hazra2023derrl}; deep symbolic RL~\citep{garnelo2016deep}
+extracts a symbolic state from pixels before learning. These methods
+learn what to do. ILP(RL) learns how the environment responds, and
+leaves the choice of action to a planner.
+
+\paragraph{ILP and symbolic planning inside RL agents.}
+Several systems already use ILASP in an RL loop, for targets other than
+the transition function: subgoal automata that capture task
+structure~\citep{furelos2021subgoal} (related to reward
+machines~\citep{toroicarte2022rm}), and meta-policies over learned
+options~\citep{mitchener2022dua}. \citet{xu2021ilp} use ILP to learn a
+symbolic transition model over subgoals for hierarchical RL. PEORL and
+SDRL~\citep{yang2018peorl, lyu2019sdrl} combine a \emph{given} symbolic
+action model, expressed in an action language, with hierarchical RL.
+ILP(RL) is closest to this group; it differs in learning the primitive
+transition rules themselves and in using no value function at all.
+
+\paragraph{Action-model learning.}
+Learning symbolic action models is a long-standing topic in automated
+planning. Offline methods such as ARMS~\citep{yang2007arms},
+LOCM~\citep{cresswell2013locm}, and safe action-model
+learning~\citep{juba2021sam} learn operators from plan traces;
+operators can also be learned from demonstrations for task and motion
+planning~\citep{silver2021operators}, together with the predicates they
+use~\citep{silver2023predicate}. Closest to our setting are methods that
+learn models \emph{during} interaction and plan with them.
+REX~\citep{lang2012rex} explores relational domains for model-based RL
+with noisy probabilistic rules. OLAM~\citep{lamanna2021olam} learns
+PDDL operators online in deterministic domains, and
+GLIB~\citep{chitnis2021glib} improves exploration for online operator
+learning by planning towards babbled goal literals. ILP(RL) follows the
+same learn--plan--explore loop. What differs is the hypothesis language:
+rules are clauses of a normal logic program, so a default and its
+exception (``the move succeeds unless the target is a wall'') are written
+directly with negation as failure, and the same language expresses a
+derived destination (teleport links) and a state-dependent precondition
+(doors). We did not run OLAM or GLIB in our environments. As a control we
+implemented a simple operator learner without negation
+(Section~\ref{sec:generalisation}); it is not a reimplementation of any
+of the systems above, and the comparison should not be read as one.
+
+\paragraph{Model-based RL and world models.}
+Learned models improve sample
+efficiency~\citep{sutton1991dyna, moerland2023model}, and neural world
+models now scale to diverse domains~\citep{hafner2023dreamerv3}. A
+tabular model is exact where the agent has been and silent elsewhere,
+and its entries refer to absolute states, so it cannot be reused in a
+different layout. Our tabular model-based baseline measures both
+properties directly.
+
+\paragraph{Symbolic world models from language models.}
+A recent line of work obtains symbolic world models with the help of
+large language models: PDDL domains constructed and corrected from
+natural language~\citep{guan2023llmpddl}, planning operators proposed
+from language and refined through interaction~\citep{wong2024ada},
+world models written as Python programs and revised online, including on
+MiniGrid~\citep{tang2024worldcoder}, products of programmatic
+experts~\citep{piriyakulkij2025poeworld}, and neuro-symbolic predicates
+for robot planning~\citep{liang2025visualpredicator}. These systems
+share our goal of an explicit, editable model learned from few
+interactions, and they address far richer domains by using the prior
+knowledge of a language model. ILP(RL) uses no such prior; its inductive
+bias is a declared rule space, which makes the hypothesis space small
+and explicit but must be supplied by hand. We do not compare empirically
+against these systems.
+
+\paragraph{Transfer.}
+Transfer in RL usually moves value functions, policies, or
+representations between tasks~\citep{taylor2009transfer}. Relational
+transition rules mention no absolute coordinates, so the rules
+themselves can be reused when only the layout changes.
+
+\section{The ILP(RL) Framework}
+\label{sec:framework}
+
+\subsection{Problem Formulation}
+\label{sec:formulation}
+
+The environment is a Markov decision process $(S, A, T, R, \gamma)$ with
+finite $S$ (grid cells plus task fluents such as key possession),
+$A = \{\mathit{up}, \mathit{down}, \mathit{left}, \mathit{right}\}$ in
+the maze environments (the MiniGrid action set is given in
+Section~\ref{sec:minigrid}), and transition function $T : S \times A \to
+S$. The reward $R$ is $-1$ per step and $+10$ on reaching the goal.
+Under this reward, maximising undiscounted return is the same as
+minimising the number of steps to the goal, which is what the planner
+does; $\gamma$ is used only by the baselines.
+
+\begin{assumption}[Determinism]\label{as:det}
+$T$ is deterministic. Section~\ref{sec:stochastic} tests a violation.
+\end{assumption}
+\begin{assumption}[Symbolic local observation]\label{as:obs}
+The agent observes its own cell and the type (free, wall, door, key,
+link) of the four adjacent cells, as symbolic facts. A cell's type is
+known only after the agent has been adjacent to it.
+\end{assumption}
+\begin{assumption}[Goal]\label{as:goal}
+The goal position becomes available to the planner when the agent first
+reaches it. In the transfer experiments and in MiniGrid it is given from
+the start, as stated there.
+\end{assumption}
+
+The learning objective is a hypothesis $H$, a normal logic program in the
+space described below, that agrees with $T$ on all \emph{reachable}
+state--action pairs and is built from relational rules that do not
+mention absolute positions.
+
+\subsection{Inductive Learning Task}
+\label{sec:learning}
+
+\paragraph{Examples.}
+Cells are terms. Grid geometry is given by background facts
+$\mathit{adjacent}(A, C, C')$, alongside the accumulated observations
+$\mathit{wall}/1$, $\mathit{door}/1$, $\mathit{key}/1$,
+$\mathit{link}/2$. Each executed transition produces one
+context-dependent example. The following example is copied from the task
+file that the implementation writes for the first episode in Maze5x5
+(file \texttt{maze5x5\_task.las} in the results directory; cell
+\texttt{c$x$\_$y$} is column $x$, row $y$):
+
+\begin{lstlisting}
+#pos(ex0, {state_after(c2_1)}, {state_after(c0_1),
+    state_after(c1_0), state_after(c1_1),
+    state_after(c1_2)}, {
+    state_before(c1_1).
+    action(right).
+    adjacent(up,c1_1,c1_0).
+    wall(c1_0).
+    adjacent(down,c1_1,c1_2).
+    adjacent(left,c1_1,c0_1).
+    wall(c0_1).
+    adjacent(right,c1_1,c2_1).
+}).
+\end{lstlisting}
+
+The inclusion is the observed next cell. The exclusions are the other
+plausible successors: the remaining adjacent cells, the current cell,
+and any observed teleport destination. They are not all of $S$, so the
+task grows linearly with the number of examples. The context holds the
+pre-state, the action, and the local observation.
+
+\paragraph{Language bias.}
+The emitted task files declare the following bias:
+
+\begin{lstlisting}
+#modeh(state_after(var(cell))).
+#modeb(1, adjacent(const(action), var(cell), var(cell)), (positive)).
+#modeb(1, state_before(var(cell)), (positive)).
+#modeb(1, action(const(action)), (positive)).
+#modeb(1, wall(var(cell))).
+#modeb(1, door(var(cell))).
+#modeb(1, has_key).
+#modeb(1, link(var(cell), var(cell)), (positive)).
+#constant(action, up). #constant(action, down).
+#constant(action, left). #constant(action, right).
+#maxv(3).
+\end{lstlisting}
+
+Body predicates not marked \texttt{positive} may appear negated, so the
+space consists of normal logic programs. ``Staying put'' is expressed by
+a rule whose head cell is the body's $\mathit{state\_before}$ cell. No
+arithmetic is needed, because geometry is carried by the
+$\mathit{adjacent}/3$ facts.
+
+\paragraph{The learner used in the experiments.}
+All reported experiments use a native learner, not the ILASP system. It
+differs from an ILASP run on the task above in three ways, which we state
+explicitly because they bound what the results show.
+
+\emph{(i) Candidate set.} The learner does not enumerate the space
+defined by the mode declarations. It chooses from 20 candidate clauses,
+obtained by instantiating five hand-written schemas with each of the four
+actions $a$:
+\begin{lstlisting}
+move(a):       state_after(C2) :- state_before(C), action(a),
+                 adjacent(a,C,C2), not wall(C2),
+                 not locked_door(C2), not link_start(C2).
+wall_block(a): state_after(C)  :- state_before(C), action(a),
+                 adjacent(a,C,C2), wall(C2).
+door_block(a): state_after(C)  :- state_before(C), action(a),
+                 adjacent(a,C,C2), door(C2), not has_key.
+door_pass(a):  state_after(C2) :- state_before(C), action(a),
+                 adjacent(a,C,C2), door(C2), has_key.
+teleport(a):   state_after(C3) :- state_before(C), action(a),
+                 adjacent(a,C,C2), link(C2,C3), not wall(C2).
+\end{lstlisting}
+Here $\mathit{locked\_door}(C)$ abbreviates ``$\mathit{door}(C)$ and
+not $\mathit{has\_key}$'' and $\mathit{link\_start}(C)$ abbreviates
+``$\mathit{link}(C, C')$ for some $C'$''. These two auxiliary atoms are
+fixed definitions; they are not part of the bias printed above, so the
+\texttt{move} clause as printed is not literally in the space that the
+emitted task declares. A separate, fixed fluent rule,
+\texttt{has\_key' :- state\_after(C2), key(C2)}, is switched on when an
+example shows key possession changing and no example contradicts it.
+The candidate set contains the true dynamics of all our maze
+environments. The learner therefore faces a \emph{selection} problem
+among 20 clauses, which is much easier than search over the declared
+space.
+
+\emph{(ii) Selection.} A candidate is discarded if it fires on some
+stored example and predicts a successor other than the observed one.
+From the remaining candidates the learner builds a cover of the examples
+greedily, choosing at each step the clause that covers most uncovered
+examples and breaking ties in favour of fewer body literals. If the
+remaining candidates cannot cover every example, the learner reports
+failure and the agent keeps its previous hypothesis. The procedure is
+sound (a returned hypothesis covers all examples) and complete relative
+to the candidate set (it fails only if no covering subset exists). It is
+not guaranteed to return a hypothesis of minimal length.
+
+\emph{(iii) ILASP task files.} The implementation also writes the
+examples and the bias as ILASP version~4 task files, so that the task can
+be given to ILASP. We have not run ILASP on these files for this paper.
+Whether ILASP returns hypotheses equivalent to those reported here, and
+at what computational cost, is open (Section~\ref{sec:limits}).
+
+We use the name ILP(RL) because the task is posed in ILASP's example
+format and the hypotheses are normal logic programs; the learner in the
+current experiments is the restricted one just described.
+
+\subsection{Planning with ASP}
+\label{sec:planning}
+
+Each hypothesis rule is time-indexed
+($\mathit{at}(C_2, T{+}1) \leftarrow \mathit{at}(C, T),
+\mathit{do}(A, T), \ldots$) and combined with a choice rule that selects
+one action per step, the observed background facts, the initial state, a
+constraint that the goal is reached, and minimisation of the time at
+which it is reached. We call the hypothesis applied to the observed
+facts, with unobserved cells assumed free, the \emph{belief model}. The
+planning horizon is not guessed: breadth-first search (BFS) over the
+belief model computes the shortest plan length $\ell \leq |S|$, and one
+clingo call~\citep{gebser2019clingo} at horizon $\ell$, grounded over
+the belief-reachable cells only, returns the plan. Plans are therefore
+complete and of minimal length with respect to the belief model.
+
+One engineering choice affects how the ASP-call counts should be read.
+Early in map discovery, a plan can be invalidated many times per episode
+by newly observed walls. The ASP solver is called once per (hypothesis,
+episode) snapshot; further replans within that episode use the BFS over
+the same belief model. The released tests check that ASP and BFS plan
+lengths agree. In this implementation the ASP program and the BFS are
+thus two routes to the same plan, and BFS alone would suffice for the
+environments studied here; the ASP encoding is the general mechanism,
+and BFS is an optimisation that is valid because the belief model is
+deterministic.
+
+\subsection{Exploration}
+\label{sec:exploration}
+
+Before the goal is known there is nothing to plan towards. ILP(RL) uses
+\emph{frontier exploration}: it plans over the belief model to the
+nearest unvisited cell, executes the plan, and replans when an
+observation contradicts the belief. All agents, including ILP(RL), also
+take a uniformly random action with probability $\epsilon$, which decays
+linearly from $0.1$ to $0.01$ over the first 50 episodes and then stays
+at $0.01$.
+
+\subsection{Algorithm and Guarantees}
+
+\begin{algorithm}[t]
+\caption{ILP(RL)}
+\label{alg:ilprl}
+\begin{algorithmic}[1]
+\State $H \gets \emptyset$; examples $E \gets \emptyset$; visited $V \gets
+\emptyset$; goal $g \gets$ unknown
+\For{each episode}
+  \While{goal not reached and step cap not exceeded}
+    \State observe local context; update background facts $B$ and $V$
+    \If{$g$ known and $H \neq \emptyset$, with probability $1-\epsilon$}
+      \State follow the shortest plan to $g$ under $(H, B)$
+    \ElsIf{$g$ unknown and $H \neq \emptyset$, with probability
+      $1-\epsilon$}
+      \State follow the shortest plan to the nearest cell not in $V$
+    \Else{} execute a random action
+    \EndIf
+    \State observe $s'$; add the context-dependent example to $E$
+    \If{$H$ does not cover it} $H \gets \textsc{Learn}(E)$ (keep $H$ on
+      failure) \EndIf
+    \If{outcome predicted by the belief model $\neq s'$} discard the
+      current plan \EndIf
+  \EndWhile
+  \If{goal reached} $g \gets$ goal position \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Two details of Algorithm~\ref{alg:ilprl} matter. Plans are cached under
+the key (state, goal, hypothesis version, fact version), so a newly
+observed wall invalidates cached plans. A deviation is detected against
+the belief model, not against the hypothesis applied to the true
+observation: when the agent bumps into a wall it had not seen, $H$
+predicts the outcome correctly (the agent stays), and only the comparison
+with the belief reveals that the plan rested on a wrong assumption.
+
+\begin{proposition}[Convergence and plan optimality]\label{prop:conv}
+Let $M$ be a deterministic MDP with finite $S$ and $A$. Let
+$\mathcal{H}$ be a finite hypothesis space that contains a hypothesis
+agreeing with $T$ on all reachable state--action pairs, and let the
+learner be sound and complete for $\mathcal{H}$: whenever some
+$H \in \mathcal{H}$ covers all examples, it returns one that does. If
+every reachable $(s,a)$ is eventually executed, there is a finite $t_0$
+such that for all $t \geq t_0$ the hypothesis $H_t$ agrees with $T$ on
+all reachable pairs, and the planner returns a shortest path to the goal
+whenever one exists.
+\end{proposition}
+
+\begin{proof}
+Each executed $(s,a)$ yields an example whose inclusion is $T(s,a)$ and
+whose exclusions are the alternative candidate successors. A hypothesis
+that disagrees with $T$ on an executed pair either fails to derive the
+inclusion or derives an exclusion, so it does not cover that example.
+Once every reachable pair has been executed, every hypothesis that
+covers all examples agrees with $T$ on the reachable pairs; one exists
+by assumption, and the learner returns one. The agent replaces its
+hypothesis only when a new example is uncovered, and after $t_0$ none
+is. For planning, the time-indexed program at horizon $h$ is satisfiable
+if and only if a plan of length at most $h$ exists under $H_t$ and the
+known facts; with the horizon set by BFS and the reach time minimised,
+the plan has minimal length under the belief model. When the belief
+model agrees with $T$ along that plan, the plan is a shortest path in
+$M$; otherwise execution exposes a new fact, and
+Proposition~\ref{prop:partial} applies.
+\end{proof}
+
+The proposition composes standard facts and makes no claim about sample
+efficiency: full coverage of the reachable pairs is also what a tabular
+method needs. Both conflict-driven ILASP, for the space given by its mode
+declarations~\citep{law2023conflict}, and the native learner of
+Section~\ref{sec:learning}, for its candidate set, satisfy the condition
+on the learner. What the experiments measure is how long \emph{before}
+full coverage the hypothesis already agrees with $T$
+(Section~\ref{sec:generalisation}).
+
+\begin{remark}[The exploration premise]
+Algorithm~\ref{alg:ilprl} keeps $\epsilon \geq 0.01$, so in every
+visited state each action is taken with probability at least
+$\epsilon/|A|$ per visit. If every reachable state can be reached from
+the start state by some action sequence (true in all our environments;
+episodes restart at a fixed start), then over an unbounded run every
+reachable pair is executed with probability~1. With a finite budget the
+premise holds only approximately, which is why the evaluation reports
+measured convergence and does not rely on the asymptotic statement.
+\end{remark}
+
+The behaviour before convergence is covered by a second statement.
+
+\begin{proposition}[Planning under partial hypotheses]\label{prop:partial}
+At any time, a plan computed from $(H_t, B_t)$ is optimal for the belief
+model. If executing a plan step produces an outcome different from the
+belief model's prediction, then a new background fact is recorded, or a
+new uncovered example is added, or both. Because the sets of possible
+facts and of distinct examples are finite, only finitely many plans can
+fail in this way over the whole run.
+\end{proposition}
+
+\begin{proof}
+Optimality with respect to the belief model holds by construction
+(Section~\ref{sec:planning}). Suppose the belief model predicted
+$\hat{s}$ for $(s,a)$ and the agent observed $s' \neq \hat{s}$. The
+belief model is $H_t$ applied to the known facts with unobserved cells
+assumed free. Either that assumption was wrong for a cell adjacent to
+$s$, in which case the observation at $s$ adds a fact not yet in $B_t$;
+or the facts around $s$ were already correct, in which case $H_t$
+applied to the true context mispredicts and the transition is an
+uncovered example not seen before. Each failure therefore uses up at
+least one element of a finite set.
+\end{proof}
+
+Under Assumption~\ref{as:det} this bounds the number of failed plans; it
+says nothing under noise, where the same step can fail repeatedly
+(Section~\ref{sec:stochastic}).
+
+\subsection{Complexity}
+\label{sec:complexity}
+
+With the native learner, one learner call costs time proportional to the
+number of candidates times the number of stored examples for the
+consistency filter, and at most the number of candidates times that
+again for the greedy cover; with 20 candidates this is negligible. This
+low cost is a property of the restricted candidate set and should not be
+read as an estimate of ILASP's cost on the corresponding task, which is
+worst-case exponential in rule length~\citep{law2023conflict} and which
+we did not measure. Planning grounds
+$O(|S_{\mathrm{belief}}| \cdot \ell)$ atoms at the BFS-determined
+horizon $\ell \leq |S|$. The largest environments we ran have
+$15{\times}15$ cells (mazes) and four rooms (MiniGrid); we make no claim
+about larger state spaces.
+
+\section{Experimental Evaluation}
+\label{sec:experiments}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\paragraph{Environments.} The maze environments are deterministic grids
+with four actions, a fixed start, and a step cap of 250 per episode (300
+for KeyDoor). The reward is $-1$ per step and $+10$ at the goal, so the
+optimal return is $10 - (L-1)$ for shortest-path length $L$.
+\emph{Maze5x5} has $L{=}8$ (optimal return $+3$) and \emph{Maze10x10}
+has $L{=}40$ ($-29$). \emph{Maze15x15} ($L{=}31$, $-20$) contains a
+teleport link: stepping onto the link cell moves the agent to the link's
+destination, and the link lies on the only route to the goal. In
+\emph{KeyDoor} ($L{=}18$, $-7$) a key must be collected before the only
+door to the goal can be passed. \emph{StochasticGrid} uses the Maze10x10
+layout, and with probability $0.15$ the chosen action is replaced by a
+uniformly random one. MiniGrid is described in
+Section~\ref{sec:minigrid}.
+
+\paragraph{Agents.} \textbf{ILP(RL)} is Algorithm~\ref{alg:ilprl}.
+\textbf{TabularMB} is an exact tabular model-based agent: it memorises
+observed transitions, explores by moving to the nearest state that has
+an untried action, and plans to the goal by BFS over the memorised
+graph. It is the control that separates ``model-based'' from
+``symbolic''. \textbf{Q-learning} uses $\alpha{=}0.5$, $\gamma{=}0.9$;
+\textbf{Dyna-Q} adds 5 planning steps per real step. \textbf{DQN} uses
+an MLP with two hidden layers of 64 units, a replay buffer of $10^4$,
+batch size 32, target update every 100 steps, and Adam with learning
+rate $10^{-3}$. On StochasticGrid we add two \textbf{PPO}
+agents~\citep{schulman2017ppo}: our own NumPy implementation (clip
+$0.2$, GAE $\lambda{=}0.95$, rollout 1024, MLPs with two hidden layers
+of 64 units, Adam $3{\times}10^{-4}$) and the Stable-Baselines3
+implementation~\citep{raffin2021sb3} with its default configuration. In
+the generalisation study, \textbf{OpLearn} is an operator learner
+without negation (Section~\ref{sec:generalisation}). All agents use the
+same $\epsilon$ schedule. Baseline hyperparameters were fixed in advance
+and not tuned per environment; the results for the deep baselines are
+therefore results at this budget and configuration, not estimates of
+what those methods can achieve.
+
+\paragraph{Protocol and metrics.} Every configuration is run for
+\nSeeds\ seeds and \nEpisodes\ episodes. Learning curves show the mean
+and one standard deviation over seeds of the episodic return, smoothed
+with a trailing moving average of width 5. An episode count is not
+comparable across agents whose episodes differ in length, so the primary
+measure of sample efficiency is the number of \emph{environment
+interactions (steps) to convergence}: the total number of steps taken in
+all episodes before the convergence episode. The convergence episode of
+a run is the first episode from which the smoothed return stays above a
+threshold placed 5\% of the run's return range (plus a 0.5 margin) below
+the run's best smoothed return. Runs that never complete the task are
+assigned the full budget (right-censoring). Because of the width-5
+smoothing, the convergence episode of an agent that solves the task in
+its first few episodes is typically 4 or 5; for such agents the metric
+is in effect the number of steps spent in the first few episodes, and
+differences of one episode are at the resolution of the metric. Final
+return is the mean over the last 10 episodes.
+
+\paragraph{Statistics.} Steps to convergence are compared between
+ILP(RL) and each baseline with the Wilcoxon signed-rank test, paired by
+seed. As a secondary analysis, the mean return over the whole run is
+compared with paired $t$-tests and paired Cohen's $d$; the Shapiro--Wilk
+test rejects normality of the paired differences at the 0.05 level in
+\shapiroBad\ of these \shapiroN\ comparisons, so we treat the $t$-tests
+as descriptive and base conclusions on the Wilcoxon tests. The $p$-values
+are Holm-adjusted \emph{within each environment} (four baselines per
+maze, two per MiniGrid task), not across environments. Seeds control the
+agents' random choices; the maze layouts are fixed, so the variation
+across seeds in the maze experiments reflects the agents only. In
+MiniGrid the layout also varies with the seed.
+
+\paragraph{Software.} Python 3.11, clingo 5.8.0, NumPy 1.26, SciPy 1.15.
+Section~\ref{sec:repro} describes how to regenerate the results.
+
+\subsection{Learning Efficiency}
+\label{sec:efficiency}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.49\textwidth]{figs/learning_Maze5x5.png}
+\includegraphics[width=0.49\textwidth]{figs/learning_Maze10x10.png}\\
+\includegraphics[width=0.49\textwidth]{figs/learning_Maze15x15.png}
+\includegraphics[width=0.49\textwidth]{figs/learning_KeyDoor.png}
+\caption{Learning curves on the four deterministic maze environments:
+episodic return, trailing moving average of width 5, mean $\pm$ one
+standard deviation over \nSeeds\ seeds. The horizontal axis is episodes;
+agents differ in steps per episode, so Table~\ref{tab:learning} reports
+steps.}
+\label{fig:curves}
+\end{figure}
+
+\input{tables/learning}
+\input{tables/stats}
+
+Table~\ref{tab:learning} reports convergence and final return,
+Table~\ref{tab:stats} the tests, and Figure~\ref{fig:curves} the curves.
+
+\emph{Against model-free baselines.} ILP(RL) converges in far fewer
+interactions than Q-learning, Dyna-Q, and DQN in all four environments
+(all adjusted $p < 10^{-4}$). DQN is the weakest baseline; it does not
+solve Maze10x10 in any seed within the budget. All agents that converge
+reach the same final return, as they must: the optimum is the shortest
+path.
+
+\emph{Against the tabular model-based agent.} TabularMB is close. Mean
+steps to convergence are \stepsMazeSIlp\ for ILP(RL) against
+\stepsMazeSTab\ in Maze5x5, \stepsMazeMIlp\ against \stepsMazeMTab\ in
+Maze10x10, and \stepsKeyDoorIlp\ against \stepsKeyDoorTab\ in KeyDoor,
+a factor of \ratioMazeS\ to \ratioKeyDoor; these three differences are
+significant. In Maze15x15 the two agents are indistinguishable
+(\stepsMazeLIlp\ against \stepsMazeLTab, adjusted $p = \wpMazeLTab$).
+Both agents converge within about five episodes, which is the resolution
+of the convergence metric, so the differences in steps mainly reflect
+how long the first exploratory episodes are. The reading we draw is
+limited: most of the advantage over model-free methods comes from
+planning with a model, which a table also provides. A plausible reason
+for the remaining difference is that ILP(RL)'s model already predicts
+moves through cells it has not visited, so its exploration plans are
+direct, whereas TabularMB must try each action in each state once; we
+did not isolate this mechanism with a dedicated ablation.
+
+In these runs ILP(RL) invokes its learner between \callsMin\ and
+\callsMax\ times per run on average, depending on the environment.
+
+\FloatBarrier
+\subsection{Generalisation to Untried Transitions}
+\label{sec:generalisation}
+
+\input{tables/accuracy}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/prediction_accuracy.png}
+\caption{Prediction accuracy on all reachable state--action pairs of
+Maze10x10 against the fraction of pairs experienced, for the ILP(RL)
+hypothesis, the operator learner without negation (OpLearn; labelled
+``STRIPS-style operators'' in the legend), and tabular memorisation (mean $\pm$ one standard deviation over \nSeeds\ seeds).}
+\label{fig:accuracy}
+\end{figure}
+
+This experiment measures the models directly, without planning. A
+uniformly random walk in Maze10x10 generates one stream of transitions
+per seed. Three learners receive the same stream, and at fixed fractions
+of experienced state--action pairs each is asked to predict the outcome
+of \emph{every} reachable pair (Table~\ref{tab:accuracy},
+Figure~\ref{fig:accuracy}).
+
+\emph{Tabular memorisation} is correct exactly on the pairs it has
+seen, so its accuracy equals the fraction experienced; this is an
+identity, included as a reference line. \emph{OpLearn} stores, for each
+action, the observed effect under each distinct set of positive literals
+in the local observation (which neighbours are walls, doors, keys, or
+links, and whether the key is held). It predicts for a new state only if
+that exact set has been seen with that action. It uses no negation and
+performs no generalisation across sets. \emph{ILP(RL)} uses the learner
+of Section~\ref{sec:learning}.
+
+After \accFracB\% of the pairs, the ILP(RL) hypothesis predicts
+\accIlpB\% of all reachable pairs correctly, OpLearn \accOpB\%, and the
+table \accTabB\%. After \accFracA\% the figures are \accIlpA\%,
+\accOpA\%, and \accTabA\%. The eight rules that make up the complete
+movement model (four \texttt{move} and four \texttt{wall\_block}
+clauses) are each selected as soon as one supporting example has been
+seen, and then apply to every cell.
+
+Two cautions apply to the interpretation. First, ILP(RL)'s candidate set
+contains the true rules, so this experiment measures how quickly a
+learner with a strong, correct inductive bias identifies them; it does
+not measure search in a large hypothesis space. Second, OpLearn is a
+deliberately simple control. It shows what a learner must do if it can
+only condition on what is present and cannot state that a wall is
+absent: it has to see each local configuration separately. The result is
+consistent with negation as failure being useful for compact transition
+rules, but a stronger operator learner (for example, one that
+generalises preconditions, or one that is given a ``free'' predicate)
+would narrow the gap, and we have not tested one.
+
+\FloatBarrier
+\subsection{Exploration Ablation}
+\label{sec:exploration-ablation}
+
+\input{tables/exploration}
+
+Table~\ref{tab:exploration} compares frontier exploration with uniform
+random exploration in Maze10x10, with everything else unchanged. With
+random exploration ILP(RL) never reaches the goal within the budget in
+any seed: a correct transition model is of no use for goal-directed
+planning until the goal has been seen, and a random walk does not find
+a goal 40 steps away within 250 steps. With frontier exploration every
+seed converges. In this architecture, exploration guided by the partial
+model is necessary and not an optimisation.
+
+\FloatBarrier
+\subsection{Runtime}
+\label{sec:runtime}
+
+\input{tables/runtime}
+
+Table~\ref{tab:runtime} reports wall-clock time per run. ILP(RL) is
+several times slower than the tabular agents (for example
+\wallMazeMIlp\,s against \wallMazeMTab\,s per run in Maze10x10) and much
+faster than our DQN implementation (\wallMazeMDqn\,s). Its cost is
+concentrated in the early episodes, where the learner and the ASP solver
+are called; later episodes reuse cached plans. On MiniGrid, where the
+state includes orientation and door status, ILP(RL) was the slowest of
+the three agents in wall-clock time (per-agent times are in the run log
+in the repository; they were not aggregated into the results file and
+are not tabulated here). In short, ILP(RL) trades computation per
+interaction for fewer interactions.
+
+\FloatBarrier
+\subsection{Transfer}
+\label{sec:transfer}
+
+\input{tables/transfer}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figs/transfer.png}
+\caption{Transfer: episodic return with the transferred hypothesis and
+example store, and from scratch, for the three target environments
+(left to right: Maze10x10, Maze15x15, KeyDoor; mean $\pm$ one standard
+deviation over \nSeeds\ seeds). The curves nearly coincide; the
+difference between the two conditions is in learner invocations
+(Table~\ref{tab:transfer}).}
+\label{fig:transfer}
+\end{figure}
+
+\paragraph{Protocol.} A source agent is trained on Maze5x5 for 40
+episodes. Its hypothesis \emph{and its example store} are given to a new
+agent in the target environment. Example contexts are local and
+relational, so they remain valid in another layout, and keeping them
+means that a later revision must stay consistent with what was learned
+in the source. The goal position is given to both the transfer agent
+and the from-scratch agent, which isolates model transfer from goal
+discovery. Walls are not given; they are discovered on adjacency
+(Assumption~\ref{as:obs}).
+
+\paragraph{Results.} Table~\ref{tab:transfer} shows the effect on
+learner invocations. In Maze10x10, which has the same mechanics as the
+source, the transferred hypothesis needs on average \trCallsMazeM\
+further invocations, against \scCallsMazeM\ from scratch; we did not
+trace why the remainder is not exactly zero (a likely cause is a source
+run that never produced an example for one of the movement clauses). In Maze15x15 the first traversal of
+the teleport link produces an uncovered example and the teleport clause
+is added (\trCallsMazeL\ invocations against \scCallsMazeL). In KeyDoor
+the door and key rules are added (\trCallsKeyDoor\ against
+\scCallsKeyDoor).
+
+Transfer does \emph{not} reduce the number of interactions. Mean steps
+to convergence with and without transfer are \trStepsMazeM\ and
+\scStepsMazeM\ in Maze10x10, \trStepsMazeL\ and \scStepsMazeL\ in
+Maze15x15, and \trStepsKeyDoor\ and \scStepsKeyDoor\ in KeyDoor, where
+the transfer agent is slower on average; the standard deviations are
+large relative to these differences (Table~\ref{tab:transfer}), and we
+did not test them for significance. Figure~\ref{fig:transfer} shows the
+same thing: the curves nearly coincide. The reason is that in these
+environments the rules are cheap to learn from scratch (each clause needs one
+supporting example), while the dominant cost for both agents
+is discovering the walls of the new layout, which transfer does not
+address. We did not investigate why the transfer agent is slower in
+KeyDoor.
+
+The measured benefit of transfer here is therefore fewer learner calls,
+which would matter if each call were expensive (as it would be with a
+full ILP search) and matters little with the native learner. TabularMB
+has nothing to transfer, since its table is indexed by the absolute
+states of the source maze; we did not run a transfer baseline for the
+model-free agents.
+
+\FloatBarrier
+\subsection{MiniGrid}
+\label{sec:minigrid}
+
+\input{tables/minigrid}
+
+
+To go beyond our own mazes we use four tasks from
+MiniGrid~\citep{chevalier2023minigrid}: DoorKey-5x5 and DoorKey-8x8
+(pick up a key, unlock a door, reach the goal) and MultiRoom-N2-S4 and
+MultiRoom-N4-S5 (pass through a sequence of rooms with closed doors).
+The agent uses MiniGrid's actions \{turn-left, turn-right, forward,
+pickup, toggle\}, MiniGrid's default step limits, and layouts that vary
+with the seed. Rewards follow our $-1$/$+10$ convention.
+
+\paragraph{What is given and what is learned.} A hand-written perception
+layer maps the fully observed grid to symbolic facts ($\mathit{wall}$,
+$\mathit{door}$, $\mathit{locked}$, the goal position, the initial key
+positions). ILP(RL) therefore knows the map and the goal from the first step and
+does not explore to find them; these experiments do not test perception
+or partial observability. The two baselines do not receive this
+information: TabularMB memorises transitions between full states and
+learns where the goal is by reaching it, and Q-learning likewise. The
+comparison in this section is therefore not like for like. It shows how
+much a learned relational action model is worth \emph{when a symbolic
+map is available}, and it should not be read as a comparison of
+exploration ability. What is learned is the effect of each action on the state
+$(x, y, \mathit{dir}, \mathit{carrying}, \mathit{open\ doors},
+\mathit{key\ positions})$: rotation, forward movement and its three
+blocking conditions, key pickup, and door toggling, including the
+difference between locked and unlocked doors. As in the mazes, the
+learner selects from a hand-written candidate set, here 12 operator
+schemas that expand to the clause forms listed in
+Appendix~\ref{app:minigrid}, by the same filter-and-cover procedure. The
+appendix prints the bias and two complete hypotheses exactly as produced
+by the implementation; the test suite regenerates and compares them.
+Four of the clauses, as an illustration:
+
+\begin{lstlisting}
+dir_after(D2) :- dir_before(D), action(left), next_ccw(D,D2).
+at_after(C2) :- at(C), dir_before(D), action(forward), front(D,C,C2), not wall(C2), not key_at(C2), not closed_door(C2).
+carrying_after :- action(pickup), at(C), dir_before(D), front(D,C,C2), key_at(C2), not carrying.
+open_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), carrying.
+\end{lstlisting}
+
+Planning compiles the hypothesis to a time-indexed ASP program as in
+Section~\ref{sec:planning}, extended with fluents for direction,
+carrying, key positions, and door states.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.49\textwidth]{figs/learning_MiniGrid_DoorKey-5x5.png}
+\includegraphics[width=0.49\textwidth]{figs/learning_MiniGrid_DoorKey-8x8.png}\\
+\includegraphics[width=0.49\textwidth]{figs/learning_MiniGrid_MultiRoom-N2-S4.png}
+\includegraphics[width=0.49\textwidth]{figs/learning_MiniGrid_MultiRoom-N4-S5.png}
+\caption{MiniGrid learning curves (episodic return, trailing moving
+average of width 5, mean $\pm$ one standard deviation over \nSeeds\
+seeds; layouts vary with the seed).}
+\label{fig:minigrid}
+\end{figure}
+
+\paragraph{Results.} Table~\ref{tab:minigrid} and
+Figure~\ref{fig:minigrid} compare ILP(RL) with TabularMB and Q-learning.
+With the caveat above about unequal information, both model-based agents need far fewer interactions than Q-learning on
+the DoorKey tasks and on MultiRoom-N4-S5, which Q-learning does not
+solve in any seed within the budget. Against TabularMB, the picture
+depends on the task. On the two MultiRoom tasks ILP(RL) is clearly
+faster (median steps to convergence \mgMedIlpMRS\ against
+\mgMedTabMRS, and \mgMedIlpMRL\ against \mgMedTabMRL; adjusted
+$p$ \mgPMRS\ in both cases). On the two DoorKey tasks the difference is smaller
+(\mgMedIlpDKS\ against \mgMedTabDKS, adjusted $p = \mgPDKS$;
+\mgMedIlpDKL\ against \mgMedTabDKL, adjusted $p = \mgPDKL$) and the
+variance of ILP(RL) across layouts is high. These two $p$-values are
+adjusted within each environment only; under a Holm adjustment across
+all eight MiniGrid comparisons they become \mgSuiteP, so we regard the
+DoorKey advantage over TabularMB as suggestive, not established. Deep
+baselines were not run on MiniGrid.
+
+\FloatBarrier
+\subsection{Stochastic Dynamics}
+\label{sec:stochastic}
+
+Assumption~\ref{as:det} is the intended operating condition. This
+section reports what happens when it is violated. With 15\% action
+noise, the raw examples contradict one another and no hypothesis covers
+them all. As a workaround, ILP(RL) emits an example for a state--action
+pair only after at least 5 samples of that pair, and only if one outcome
+accounts for at least 70\% of them; that outcome is used. TabularMB is
+given the same filter for its transition estimates, so the comparison
+between the two is like for like.
+
+\input{tables/stochastic}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/learning_StochasticGrid.png}
+\caption{StochasticGrid learning curves (episodic return, trailing
+moving average of width 5, mean $\pm$ one standard deviation over
+\nSeeds\ seeds).}
+\label{fig:stochastic}
+\end{figure}
+
+Table~\ref{tab:stochastic} and Figure~\ref{fig:stochastic} give the
+results. We draw three observations, in decreasing order of confidence.
+
+First, ILP(RL) degrades relative to its own deterministic performance on
+the same layout: the mean convergence episode rises from \epsMazeMIlp\ to
+\stEpsIlp\ and the final return falls from \finalMazeMIlp\ to
+\stFinalIlp. The filter delays every rule, and plans are optimal only
+for the nominal dynamics, so slips keep forcing replans.
+
+Second, with the filter the relational learner still converges much
+earlier than the tabular model (\stEpsIlp\ against \stEpsTab\ episodes;
+final return \stFinalIlp\ against \stFinalTab). The filter has to be
+satisfied once per state--action pair for a table, but only once per
+rule for the relational learner, since a rule supported at one cell
+applies everywhere.
+
+Third, Dyna-Q reaches a similar final return (\stFinalDyna) later, and
+DQN and both PPO implementations do not solve the task within the
+budget of 25{,}000 steps. That the two PPO implementations agree
+suggests the failure is due to the budget and the sparse reward, not to
+a defect in our implementation. We do not conclude that ILP(RL) is
+better than policy-gradient methods under noise: those methods are
+normally run with budgets orders of magnitude larger, the baselines
+were not tuned, and nothing in our method models the noise. Noise-tolerant
+ILP with penalised examples~\citep{law2018noisy} is the principled route
+and is future work.
+
+\FloatBarrier
+\subsection{Learned Rules}
+\label{sec:rules}
+
+The hypothesis selected in every deterministic maze consists of the
+\texttt{move} and \texttt{wall\_block} clauses of
+Section~\ref{sec:learning} for each of the four actions; for example,
+as printed by the implementation:
+
+\begin{lstlisting}
+state_after(C2) :- state_before(C), action(up), adjacent(up,C,C2), not wall(C2), not locked_door(C2), not link_start(C2).
+state_after(C) :- state_before(C), action(up), adjacent(up,C,C2), wall(C2).
+\end{lstlisting}
+
+In Maze15x15 a teleport clause is added for each action under which a
+link crossing has been observed:
+\begin{lstlisting}
+state_after(C3) :- state_before(C), action(down), adjacent(down,C,C2), link(C2,C3), not wall(C2).
+\end{lstlisting}
+In KeyDoor the door clauses are added for the observed actions, and the
+key fluent rule is switched on:
+\begin{lstlisting}
+state_after(C) :- state_before(C), action(right), adjacent(right,C,C2), door(C2), not has_key.
+has_key' :- state_after(C2), key(C2).
+\end{lstlisting}
+
+These rules contain no absolute coordinates, which is why they can be
+reused in another layout. They are readable, and a reader can check them
+against the environment description. We note the limit of this
+observation: the clause schemas were written by us, so the rules are
+readable by construction, and what the agent contributes is the
+selection of the applicable ones from experience. We make no claim about
+the readability of rules found by unrestricted search, and we did not
+run a user study.
+
+\FloatBarrier
+\section{Limitations}
+\label{sec:limits}
+
+\paragraph{Restricted hypothesis space.} The learner selects among 20
+(mazes) or 12 (MiniGrid) hand-written schemas that include the true
+dynamics. This is a much easier problem than ILP over the declared mode
+bias. The \texttt{move} schema uses two auxiliary atoms that are not in
+the emitted bias. If a mechanic is outside the candidate set, the
+learner reports failure and the agent keeps its previous, incorrect
+hypothesis; we did not evaluate this case.
+
+\paragraph{ILASP not run.} The ILASP task files are emitted but were not
+solved with ILASP. We therefore have no evidence about the hypotheses
+ILASP would return, about its runtime on these tasks, or about scaling.
+The task files also cover only the position rules; the key fluent rule
+is handled outside them.
+
+\paragraph{Symbolic observations.} Perception is hand-written. In
+MiniGrid the walls, doors, and goal are given to ILP(RL) from the start
+and not to the baselines, so that comparison is not like for like. Nothing
+here addresses learning the predicates from raw observations.
+
+\paragraph{Determinism and goal reaching.} The guarantees require
+deterministic dynamics. The noise workaround is a heuristic filter. The
+planner minimises path length and cannot handle general reward
+structures.
+
+\paragraph{Scale and domains.} All environments are small grids with a
+single agent. The largest maze has $15{\times}15$ cells. We did not
+measure how learning or planning cost grows with size.
+
+\paragraph{Evaluation.} The convergence metric has a resolution of about
+five episodes, which is the range in which ILP(RL) and TabularMB differ.
+Maze layouts are fixed across seeds. Baselines were not tuned, and the
+deep baselines were run at a small budget. OpLearn is a simple control
+and not a state-of-the-art operator learner; OLAM, GLIB, and the
+language-model-based world-model learners were not run. Transfer was
+evaluated from one source environment only and showed no reduction in
+interactions. Significance tests were adjusted within environments, and
+the DoorKey comparisons with TabularMB do not survive adjustment across
+the MiniGrid suite. Wall-clock times were measured on one machine whose
+specification was not recorded.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+ILP(RL) couples online selection of relational transition rules with
+ASP planning and model-based exploration. In deterministic, discrete,
+symbolically observed goal-reaching tasks it needs far fewer
+interactions than the model-free baselines we ran. An exact tabular
+model-based agent is close within a single environment, so most of that
+gain is due to planning with a model. The relational model adds accurate
+prediction at untried state--action pairs after very little experience,
+and rules that remain valid in new layouts; in our environments the
+latter saves learner invocations but not interactions. The method
+degrades under action noise.
+
+The most informative next steps follow from the limitations: running
+ILASP itself on the emitted tasks, with the full mode bias in place of
+the candidate set, and measuring its cost; environments in which rule
+learning, and not wall discovery, dominates the interaction cost, so
+that transfer can be tested properly; a comparison with online operator
+learners such as OLAM and GLIB; noise-tolerant
+learning~\citep{law2018noisy}; and rules that describe reward, so that
+planning is not limited to goal reaching.
+
+\section*{Reproducibility Statement}
+\label{sec:repro}
+\addcontentsline{toc}{section}{Reproducibility Statement}
+\sloppy
+
+\ifanonymous
+The code, environment layouts, experiment scripts, raw result summary,
+and the scripts that generate every table and figure are provided as
+anonymised supplementary material and will be released publicly under
+the MIT licence on acceptance.
+\else
+The code, environment layouts, experiment scripts, and results are
+public under the MIT licence at \expandafter\url\expandafter{\repourl} (release
+\texttt{v1.0.0} contains the code and results; the manuscript sources
+are in \texttt{paper/}).
+\fi
+\texttt{python run\_experiments.py -{}-seeds 30} runs the maze,
+generalisation, exploration, transfer, and stochastic experiments,
+writes \texttt{results/summary.json}, and draws the figures;
+the StochasticGrid and MiniGrid numbers reported here come from
+\texttt{rerun\_cycle3.py}, which reruns those two experiments and merges
+them into the same file.
+\texttt{python gen\_tables.py} then generates every table in this paper
+and every number quoted in the text (\texttt{paper/tables/}) from
+\texttt{results/summary.json}; no number in the paper is entered by
+hand. \texttt{pytest tests} checks, among other things, that the
+environments are solvable, that the ASP and BFS plan lengths agree, and
+that the hypotheses in Appendix~\ref{app:minigrid} are reproduced. Seeds
+are $0,\ldots,29$. The results file stores per-configuration means,
+standard deviations, and test statistics, not per-seed values; per-seed
+values are regenerated by rerunning the scripts. We re-ran the
+four non-deep agents on the four mazes on a second machine with a
+different operating system and different Python and clingo versions;
+mean steps to convergence and final returns matched
+Table~\ref{tab:learning} to within one step. A full rerun took between
+one and two hours on the machine we used, most of it in the DQN and
+PPO baselines and the largest MiniGrid task.
+
+\fussy
+\bibliography{refs}
+
+\appendix
+
+\section{MiniGrid Bias and Induced Hypotheses}
+\label{app:minigrid}
+
+The MiniGrid language bias as declared in the implementation (constant
+\texttt{MG\_MODE\_DECLARATIONS} in the MiniGrid module).
+Head predicates are the effect fluents; \texttt{unchanged} states that
+the whole state persists; $\mathit{closed\_door}$ and the frame axioms
+are fixed background definitions and are not learned. As in the maze
+experiments, the learner selects from hand-written schemas (12 here)
+whose clauses have the forms below; it does not search this bias.
+
+\begin{lstlisting}
+% ---- MiniGrid language bias ----
+% head predicates (effects):
+#modeh(at_after(var(cell))).
+#modeh(dir_after(var(dir))).
+#modeh(carrying_after).
+#modeh(picked(var(cell))).
+#modeh(open_after(var(cell))).
+#modeh(closed_after(var(cell))).
+#modeh(unchanged).
+% body predicates:
+#modeb(1, at(var(cell)), (positive)).
+#modeb(1, dir_before(var(dir)), (positive)).
+#modeb(1, action(const(mg_action)), (positive)).
+#modeb(1, front(var(dir), var(cell), var(cell)), (positive)).
+#modeb(1, next_cw(var(dir), var(dir)), (positive)).
+#modeb(1, next_ccw(var(dir), var(dir)), (positive)).
+#modeb(1, wall(var(cell))).
+#modeb(1, key_at(var(cell))).
+#modeb(1, door(var(cell))).
+#modeb(1, open(var(cell))).
+#modeb(1, locked(var(cell))).
+#modeb(1, carrying).
+#constant(mg_action, left). #constant(mg_action, right).
+#constant(mg_action, forward). #constant(mg_action, pickup).
+#constant(mg_action, toggle).
+#maxv(3).
+% background definitions (fixed, not learned):
+%   closed_door(C) :- door(C), not open(C).
+%   frame axioms: every fluent persists unless an effect clause
+%   (at_after / dir_after / carrying_after / picked / open_after /
+%    closed_after) overrides it; `unchanged` asserts the whole state
+%   persists.
+\end{lstlisting}
+
+Hypothesis for \textbf{MiniGrid-DoorKey-8x8-v0, seed 0} (30 episodes, 10
+learner calls; 13 clauses from 10 schemas). The text is identical to
+the file \texttt{minigrid\_hypothesis.txt} in the results directory,
+which is written by the script \texttt{gen\_minigrid\_rules.py} and
+checked by the MiniGrid tests:
+
+\begin{lstlisting}
+dir_after(D2) :- dir_before(D), action(left), next_ccw(D,D2).
+dir_after(D2) :- dir_before(D), action(right), next_cw(D,D2).
+at_after(C2) :- at(C), dir_before(D), action(forward), front(D,C,C2), not wall(C2), not key_at(C2), not closed_door(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), wall(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), key_at(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), closed_door(C2).
+carrying_after :- action(pickup), at(C), dir_before(D), front(D,C,C2), key_at(C2), not carrying.
+picked(C2) :- action(pickup), at(C), dir_before(D), front(D,C,C2), key_at(C2), not carrying.
+unchanged :- action(pickup), carrying.
+unchanged :- action(pickup), at(C), dir_before(D), front(D,C,C2), not key_at(C2).
+open_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), carrying.
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), not door(C2).
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), not carrying.
+\end{lstlisting}
+
+Hypothesis for \textbf{MiniGrid-MultiRoom-N2-S4-v0, seed 0} (30
+episodes, 9 learner calls; 11 clauses from 9 schemas). It contains a
+clause for closing an open door (\texttt{closed\_after}) and one for
+opening an unlocked door, neither of which is selected in the DoorKey
+run above, where the only door is locked and no example of toggling an
+open door occurred:
+
+\begin{lstlisting}
+dir_after(D2) :- dir_before(D), action(left), next_ccw(D,D2).
+dir_after(D2) :- dir_before(D), action(right), next_cw(D,D2).
+at_after(C2) :- at(C), dir_before(D), action(forward), front(D,C,C2), not wall(C2), not key_at(C2), not closed_door(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), wall(C2).
+at_after(C) :- at(C), dir_before(D), action(forward), front(D,C,C2), closed_door(C2).
+unchanged :- action(pickup), carrying.
+unchanged :- action(pickup), at(C), dir_before(D), front(D,C,C2), not key_at(C2).
+open_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), not locked(C2).
+closed_after(C2) :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), open(C2).
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), not door(C2).
+unchanged :- action(toggle), at(C), dir_before(D), front(D,C,C2), door(C2), not open(C2), locked(C2), not carrying.
+\end{lstlisting}
+
+\end{document}

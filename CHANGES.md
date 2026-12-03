@@ -1,5 +1,12 @@
 # Issue → Resolution Map
 
+> **2026-12-03 note.** This file records what earlier revision rounds
+> *claimed*. An issue-by-issue check against the manuscript found several
+> claims that did not hold (M1, C5, parts of C2, the transfer and MiniGrid
+> wording). See the verification table in
+> [paper/SUBMISSION-NOTES.md](paper/SUBMISSION-NOTES.md); where the two
+> files disagree, SUBMISSION-NOTES.md is correct.
+
 Every issue flagged in [ANALYSIS.md](ANALYSIS.md) and how the corrected
 manuscript ([paper/main.tex](paper/main.tex)) and implementation resolve it.
 

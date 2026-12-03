@@ -1,0 +1,15 @@
+\begin{table}[!htb]
+\centering\small
+\caption{Prediction accuracy on \emph{all} reachable $(s,a)$ pairs of Maze10x10 vs.\ fraction of pairs experienced (random exploration, 30 seeds). Tabular accuracy equals the fraction experienced \emph{by construction} and is included as a reference line. OpLearn is the operator learner without negation of Section~\ref{sec:generalisation}. Mean $\pm$ std.}
+\label{tab:accuracy}
+\begin{tabular}{lccc}
+\toprule
+Pairs experienced & ILP(RL) & OpLearn & Tabular\\
+\midrule
+6\% & $89.1 \pm 11.5$\% & $58.1 \pm 10.3$\% & $6.6 \pm 0.0$\%\\
+10\% & $99.7 \pm 1.7$\% & $76.7 \pm 4.4$\% & $10.5 \pm 0.0$\%\\
+26\% & $100.0 \pm 0.0$\% & $92.8 \pm 2.8$\% & $27.2 \pm 0.0$\%\\
+51\% & $100.0 \pm 0.0$\% & $98.8 \pm 1.7$\% & $51.8 \pm 0.0$\%\\
+\bottomrule
+\end{tabular}
+\end{table}
