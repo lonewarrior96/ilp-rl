@@ -2,6 +2,7 @@
 
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 [![Tests](https://github.com/lonewarrior96/ilp-rl/actions/workflows/tests.yml/badge.svg)](https://github.com/lonewarrior96/ilp-rl/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 An RL agent that learns human-readable symbolic rules of its world and plans
 with them, instead of memorising a value table.
@@ -142,3 +143,7 @@ qualitative claims.
 
 - [ANALYSIS.md](ANALYSIS.md) and [CHANGES.md](CHANGES.md): implementation
   notes and differences from the paper draft.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
